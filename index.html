@@ -1648,7 +1648,43 @@
             { code: 'JRG', city: 'Jharsuguda', state: 'Odisha', name: 'Veer Surendra Sai Airport' },
             { code: 'RNU', city: 'Rourkela', state: 'Odisha', name: 'Rourkela Airport' },
             { code: 'JEY', city: 'Jeypore', state: 'Odisha', name: 'Jeypore Airport' },
-            { code: 'UKE', city: 'Utkela', state: 'Odisha', name: 'Utkela Airport' }
+            { code: 'UKE', city: 'Utkela', state: 'Odisha', name: 'Utkela Airport' },
+            // Popular International Airports (High India Travel Traffic)
+            { code: 'DXB', city: 'Dubai', state: 'UAE (International)', name: 'Dubai International Airport' },
+            { code: 'AUH', city: 'Abu Dhabi', state: 'UAE (International)', name: 'Zayed International Airport (Abu Dhabi)' },
+            { code: 'SHJ', city: 'Sharjah', state: 'UAE (International)', name: 'Sharjah International Airport' },
+            { code: 'DOH', city: 'Doha', state: 'Qatar (International)', name: 'Hamad International Airport' },
+            { code: 'RUH', city: 'Riyadh', state: 'Saudi Arabia (International)', name: 'King Khalid International Airport' },
+            { code: 'JED', city: 'Jeddah', state: 'Saudi Arabia (International)', name: 'King Abdulaziz International Airport' },
+            { code: 'DMM', city: 'Dammam', state: 'Saudi Arabia (International)', name: 'King Fahd International Airport' },
+            { code: 'MCT', city: 'Muscat', state: 'Oman (International)', name: 'Muscat International Airport' },
+            { code: 'KWI', city: 'Kuwait City', state: 'Kuwait (International)', name: 'Kuwait International Airport' },
+            { code: 'BAH', city: 'Manama', state: 'Bahrain (International)', name: 'Bahrain International Airport' },
+            { code: 'SIN', city: 'Singapore', state: 'Singapore (International)', name: 'Singapore Changi Airport' },
+            { code: 'BKK', city: 'Bangkok', state: 'Thailand (International)', name: 'Suvarnabhumi Airport (Bangkok)' },
+            { code: 'DMK', city: 'Bangkok (Don Mueang)', state: 'Thailand (International)', name: 'Don Mueang International Airport' },
+            { code: 'HKT', city: 'Phuket', state: 'Thailand (International)', name: 'Phuket International Airport' },
+            { code: 'KUL', city: 'Kuala Lumpur', state: 'Malaysia (International)', name: 'Kuala Lumpur International Airport' },
+            { code: 'DPS', city: 'Bali (Denpasar)', state: 'Indonesia (International)', name: 'Ngurah Rai International Airport' },
+            { code: 'HKG', city: 'Hong Kong', state: 'Hong Kong (International)', name: 'Hong Kong International Airport' },
+            { code: 'SGN', city: 'Ho Chi Minh City', state: 'Vietnam (International)', name: 'Tan Son Nhat International Airport' },
+            { code: 'HAN', city: 'Hanoi', state: 'Vietnam (International)', name: 'Noi Bai International Airport' },
+            { code: 'KTM', city: 'Kathmandu', state: 'Nepal (International)', name: 'Tribhuvan International Airport' },
+            { code: 'CMB', city: 'Colombo', state: 'Sri Lanka (International)', name: 'Bandaranaike International Airport' },
+            { code: 'MLE', city: 'Male', state: 'Maldives (International)', name: 'Velana International Airport' },
+            { code: 'LHR', city: 'London', state: 'United Kingdom (International)', name: 'London Heathrow Airport' },
+            { code: 'LGW', city: 'London (Gatwick)', state: 'United Kingdom (International)', name: 'London Gatwick Airport' },
+            { code: 'FRA', city: 'Frankfurt', state: 'Germany (International)', name: 'Frankfurt Airport' },
+            { code: 'CDG', city: 'Paris', state: 'France (International)', name: 'Charles de Gaulle Airport' },
+            { code: 'AMS', city: 'Amsterdam', state: 'Netherlands (International)', name: 'Amsterdam Airport Schiphol' },
+            { code: 'YYZ', city: 'Toronto', state: 'Canada (International)', name: 'Toronto Pearson International Airport' },
+            { code: 'YVR', city: 'Vancouver', state: 'Canada (International)', name: 'Vancouver International Airport' },
+            { code: 'JFK', city: 'New York', state: 'USA (International)', name: 'John F. Kennedy International Airport' },
+            { code: 'EWR', city: 'Newark (New York)', state: 'USA (International)', name: 'Newark Liberty International Airport' },
+            { code: 'SFO', city: 'San Francisco', state: 'USA (International)', name: 'San Francisco International Airport' },
+            { code: 'ORD', city: 'Chicago', state: 'USA (International)', name: 'O Hare International Airport' },
+            { code: 'SYD', city: 'Sydney', state: 'Australia (International)', name: 'Sydney Kingsford Smith Airport' },
+            { code: 'MEL', city: 'Melbourne', state: 'Australia (International)', name: 'Melbourne Airport' }
         ];
 
         function loadAdminSettings() {
@@ -4369,26 +4405,79 @@
     </script>
 
     <!-- ==================== SKYMATE AI TRAVEL & BOOKING ASSISTANT ==================== -->
-    <div id="skyai-widget-root" class="no-print fixed bottom-5 right-5 z-[70]">
-        <!-- Floating Chat Trigger Button -->
+    <style>
+        @keyframes skyaiFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        @keyframes skyaiBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.12); }
+        }
+        .skyai-cute-float { animation: skyaiFloat 2.8s ease-in-out infinite; }
+        .skyai-cute-eye { transform-origin: center; animation: skyaiBlink 4s infinite; }
+    </style>
+    <div id="skyai-widget-root" class="no-print fixed bottom-[88px] right-4 sm:right-5 z-[35]">
+        <!-- Floating Chat Trigger Button (Cute Attractive Mascot) -->
         <button id="skyai-toggle-btn" type="button" onclick="toggleSkyAiChatWindow()"
-            class="group flex items-center gap-2.5 bg-[#001b94] hover:bg-blue-900 text-white font-extrabold px-4 py-3 rounded-full shadow-2xl border-2 border-white/25 transition-all transform hover:scale-105 active:scale-95">
-            <span class="relative flex h-3 w-3">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
-            </span>
-            <i class="fa-solid fa-robot text-base text-sky-300"></i>
-            <span class="text-xs sm:text-sm tracking-tight">SkyMate AI</span>
+            class="skyai-cute-float group flex items-center gap-2.5 bg-gradient-to-r from-[#001b94] via-[#0046b8] to-[#0284c7] hover:from-blue-900 hover:to-sky-600 text-white font-extrabold pl-2 pr-4 py-1.5 rounded-full shadow-xl shadow-blue-950/30 border-2 border-white transition-all transform hover:scale-105 active:scale-95">
+            <div class="relative w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-inner shrink-0">
+                <!-- Cute Mascot SVG Face -->
+                <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Antenna -->
+                    <line x1="32" y1="6" x2="32" y2="14" stroke="#0046b8" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="32" cy="5" r="3.5" fill="#fbbf24"/>
+                    <!-- Cute Ears / Headphones -->
+                    <rect x="6" y="26" width="6" height="14" rx="3" fill="#38bdf8"/>
+                    <rect x="52" y="26" width="6" height="14" rx="3" fill="#38bdf8"/>
+                    <!-- Head -->
+                    <rect x="11" y="14" width="42" height="38" rx="19" fill="#e0f2fe" stroke="#001b94" stroke-width="2.5"/>
+                    <!-- Visor Face Screen -->
+                    <rect x="16" y="21" width="32" height="22" rx="11" fill="#0f172a"/>
+                    <!-- Cute Sparkling Eyes -->
+                    <g class="skyai-cute-eye">
+                        <circle cx="24.5" cy="30.5" r="3.6" fill="#38bdf8"/>
+                        <circle cx="25.6" cy="29.3" r="1.3" fill="#ffffff"/>
+                        <circle cx="39.5" cy="30.5" r="3.6" fill="#38bdf8"/>
+                        <circle cx="40.6" cy="29.3" r="1.3" fill="#ffffff"/>
+                    </g>
+                    <!-- Rosy Cheeks -->
+                    <ellipse cx="20" cy="35.5" rx="2.5" ry="1.4" fill="#fb7185" opacity="0.85"/>
+                    <ellipse cx="44" cy="35.5" rx="2.5" ry="1.4" fill="#fb7185" opacity="0.85"/>
+                    <!-- Sweet Happy Smile -->
+                    <path d="M28.5 35.5C29.8 37.8 34.2 37.8 35.5 35.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span class="absolute -top-0.5 -right-0.5 flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border border-white"></span>
+                </span>
+            </div>
+            <div class="text-left leading-tight">
+                <span class="block text-xs sm:text-sm font-black tracking-tight">SkyMate AI</span>
+                <span class="block text-[9px] font-semibold text-sky-200">Ask me anything ✨</span>
+            </div>
         </button>
 
         <!-- Chat Panel -->
         <div id="skyai-chat-panel"
-            class="hidden fixed inset-x-3 bottom-20 sm:inset-x-auto sm:right-5 sm:bottom-20 sm:w-[410px] max-h-[82vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden z-[75]">
+            class="hidden fixed inset-x-3 bottom-[148px] sm:inset-x-auto sm:right-5 sm:bottom-[148px] sm:w-[410px] max-h-[74vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden z-[75]">
             <!-- Header -->
             <div class="sky-gradient text-white px-4 py-3.5 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
-                        <i class="fa-solid fa-plane-up text-amber-300 text-sm"></i>
+                    <div class="w-10 h-10 rounded-full bg-white border-2 border-sky-300 flex items-center justify-center shrink-0 shadow-sm">
+                        <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="32" y1="6" x2="32" y2="14" stroke="#0046b8" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="32" cy="5" r="3.5" fill="#fbbf24"/>
+                            <rect x="11" y="14" width="42" height="38" rx="19" fill="#e0f2fe" stroke="#001b94" stroke-width="2.5"/>
+                            <rect x="16" y="21" width="32" height="22" rx="11" fill="#0f172a"/>
+                            <circle cx="24.5" cy="30.5" r="3.6" fill="#38bdf8"/>
+                            <circle cx="25.6" cy="29.3" r="1.3" fill="#ffffff"/>
+                            <circle cx="39.5" cy="30.5" r="3.6" fill="#38bdf8"/>
+                            <circle cx="40.6" cy="29.3" r="1.3" fill="#ffffff"/>
+                            <ellipse cx="20" cy="35.5" rx="2.5" ry="1.4" fill="#fb7185" opacity="0.85"/>
+                            <ellipse cx="44" cy="35.5" rx="2.5" ry="1.4" fill="#fb7185" opacity="0.85"/>
+                            <path d="M28.5 35.5C29.8 37.8 34.2 37.8 35.5 35.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
@@ -4543,8 +4632,16 @@
                 : '';
 
             row.innerHTML = `
-                <div class="w-7 h-7 rounded-xl bg-blue-100 text-[#001b94] flex items-center justify-center shrink-0 mt-0.5 font-bold">
-                    <i class="fa-solid fa-robot text-[11px]"></i>
+                <div class="w-7 h-7 rounded-full bg-sky-100 border border-blue-200 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg viewBox="0 0 64 64" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="12" width="44" height="40" rx="20" fill="#e0f2fe" stroke="#001b94" stroke-width="3"/>
+                        <rect x="16" y="21" width="32" height="22" rx="11" fill="#0f172a"/>
+                        <circle cx="24.5" cy="30.5" r="3.5" fill="#38bdf8"/>
+                        <circle cx="25.5" cy="29.3" r="1.2" fill="#fff"/>
+                        <circle cx="39.5" cy="30.5" r="3.5" fill="#38bdf8"/>
+                        <circle cx="40.5" cy="29.3" r="1.2" fill="#fff"/>
+                        <path d="M28.5 35.5C29.8 37.8 34.2 37.8 35.5 35.5" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 <div class="max-w-[85%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-xs leading-relaxed">
                     ${innerHtml}
@@ -4853,7 +4950,17 @@
                 'amritsar': 'ATQ', 'srinagar': 'SXR', 'kashmir': 'SXR', 'leh': 'IXL',
                 'dehradun': 'DED', 'udaipur': 'UDR', 'jodhpur': 'JDH', 'surat': 'STV',
                 'nagpur': 'NAG', 'shirdi': 'SAG', 'ayodhya': 'AYJ', 'ranchi': 'IXR',
-                'bhubaneswar': 'BBI', 'port blair': 'IXZ', 'andaman': 'IXZ'
+                'bhubaneswar': 'BBI', 'port blair': 'IXZ', 'andaman': 'IXZ',
+                'dubai': 'DXB', 'abu dhabi': 'AUH', 'sharjah': 'SHJ', 'doha': 'DOH',
+                'riyadh': 'RUH', 'jeddah': 'JED', 'dammam': 'DMM', 'muscat': 'MCT',
+                'kuwait': 'KWI', 'bahrain': 'BAH', 'singapore': 'SIN', 'bangkok': 'BKK',
+                'phuket': 'HKT', 'kuala lumpur': 'KUL', 'malaysia': 'KUL', 'bali': 'DPS',
+                'hong kong': 'HKG', 'vietnam': 'SGN', 'ho chi minh': 'SGN', 'hanoi': 'HAN',
+                'kathmandu': 'KTM', 'nepal': 'KTM', 'colombo': 'CMB', 'sri lanka': 'CMB',
+                'maldives': 'MLE', 'male': 'MLE', 'london': 'LHR', 'uk': 'LHR',
+                'frankfurt': 'FRA', 'paris': 'CDG', 'amsterdam': 'AMS', 'toronto': 'YYZ',
+                'vancouver': 'YVR', 'canada': 'YYZ', 'new york': 'JFK', 'usa': 'JFK',
+                'san francisco': 'SFO', 'chicago': 'ORD', 'sydney': 'SYD', 'melbourne': 'MEL'
             };
             for (const [cityName, code] of Object.entries(aliases)) {
                 if (lower.includes(cityName)) return code;
