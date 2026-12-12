@@ -8204,6 +8204,26 @@ Kisi bhi flight par tap karein — main booking start kar dunga:`,
                 firebaseDb.collection('skyair_wallet_requests').doc(req.id).set(req).catch(() => {});
             }
 
+            // Send instant Telegram alert via Cloudflare Worker /utr-alert clearly tagged as WALLET
+            try {
+                const walletTelegramPayload = {
+                    utr: req.utr,
+                    pnr: `WALLET (${req.id})`,
+                    paidAmount: Number(req.amount || 0),
+                    passengerName: `WALLET - ${req.name || 'Customer'} (${req.email || '--'})`,
+                    phone: (typeof currentCustomerProfile !== 'undefined' && currentCustomerProfile?.mobile) ? currentCustomerProfile.mobile : (req.email || '--'),
+                    route: 'SKYAIR WALLET → ADD FUND',
+                    flight: `WALLET TOP-UP | Bonus: +₹${req.bonusAmount} (${req.bonusPercent}%) | Total Credit: ₹${req.totalCredit}`,
+                    payerUpi: 'UPI Wallet Deposit',
+                    bookingIst: req.createdAtIst || ''
+                };
+                fetch(`${WORKER_API_URL}/utr-alert`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(walletTelegramPayload)
+                }).catch(() => {});
+            } catch (_) {}
+
             walletTopupSession = null;
             document.getElementById('upi-payment-sheet-modal')?.classList.add('hidden');
             showWalletToast(`Wallet request submitted (UTR: ${utr}). Admin approval ke baad ₹${req.totalCredit.toLocaleString('en-IN')} credit ho jayega!`, 'info');
