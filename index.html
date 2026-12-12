@@ -129,8 +129,60 @@
             color: #ffffff;
         }
         /* Modern Fixed Bottom Navigation Bar */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
         body {
             padding-bottom: 78px;
+            -webkit-font-smoothing: antialiased;
+        }
+        body.admin-mode {
+            padding-bottom: 0 !important;
+            background-color: #f1f5f9 !important;
+            overflow: hidden;
+        }
+        /* Separate Fullscreen Admin Dashboard Layout */
+        .admin-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            transition: all 0.16s ease;
+        }
+        .admin-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+        .admin-nav-btn.active {
+            background: #087EBD;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(8, 126, 189, 0.35);
+        }
+        .admin-nav-btn i {
+            width: 18px;
+            text-align: center;
+        }
+        /* SkyMate Airplane Mascot Gentle Animations */
+        @keyframes skyMateWingBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(-2deg); }
+        }
+        @keyframes skyMatePropSpin {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(0.35); }
+        }
+        .skymate-mascot-bob {
+            animation: skyMateWingBob 3s ease-in-out infinite;
+        }
+        .skymate-jet-glow {
+            animation: skyairRadarPulse 2.4s ease-out infinite;
         }
         #skyair-bottom-nav {
             position: fixed;
@@ -431,7 +483,7 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- ==================== TOP OFFER BAR (SINGLE 35% UPI OFFER) ==================== -->
-    <div class="bg-[#081B33] text-slate-200 text-xs py-2 px-4 border-b border-slate-800/80">
+    <div id="customer-top-offer-bar" class="bg-[#081B33] text-slate-200 text-xs py-2 px-4 border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 text-slate-100 font-medium">
@@ -450,7 +502,7 @@
     </div>
 
     <!-- ==================== MAIN HEADER ==================== -->
-    <header class="bg-white/95 backdrop-blur-md shadow-xs sticky top-0 z-30 border-b border-slate-200/80">
+    <header id="customer-main-header" class="bg-white/95 backdrop-blur-md shadow-xs sticky top-0 z-30 border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex justify-between items-center gap-3">
             <!-- Official SkyAir India Logo (Hidden secret trigger on 5 clicks for admin) -->
             <a href="#" onclick="handleBrandClick(event)" class="flex items-center group select-none shrink-0" aria-label="SkyAir India Home">
@@ -574,19 +626,31 @@
                         </div>
                     </div>
 
-                    <!-- Departure & Return Date -->
+                    <!-- Departure & Return Date (Guaranteed DD/MM/YYYY Display) -->
                     <div id="departure-col" class="md:col-span-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                             <i class="fa-regular fa-calendar text-blue-600 mr-1"></i> Departure
                         </label>
-                        <input type="date" id="departure-date" required onchange="syncMinReturnDate()" class="w-full bg-slate-50 border border-slate-300 hover:border-blue-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-900 outline-none transition">
+                        <div class="relative w-full">
+                            <div class="w-full bg-slate-50 border border-slate-300 hover:border-blue-500 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-900 flex items-center justify-between gap-2 pointer-events-none">
+                                <span id="departure-date-display">dd/mm/yyyy</span>
+                                <i class="fa-regular fa-calendar text-xs text-slate-400"></i>
+                            </div>
+                            <input type="date" id="departure-date" required onchange="syncMinReturnDate()" onclick="if(this.showPicker) this.showPicker();" aria-label="Departure Date (DD/MM/YYYY)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        </div>
                     </div>
 
                     <div id="return-date-col" class="hidden md:col-span-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                             <i class="fa-regular fa-calendar-check text-emerald-600 mr-1"></i> Return Date
                         </label>
-                        <input type="date" id="return-date" class="w-full bg-slate-50 border border-slate-300 hover:border-blue-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-900 outline-none transition">
+                        <div class="relative w-full">
+                            <div class="w-full bg-slate-50 border border-slate-300 hover:border-blue-500 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-900 flex items-center justify-between gap-2 pointer-events-none">
+                                <span id="return-date-display">dd/mm/yyyy</span>
+                                <i class="fa-regular fa-calendar-check text-xs text-slate-400"></i>
+                            </div>
+                            <input type="date" id="return-date" onchange="updateDateDisplays()" onclick="if(this.showPicker) this.showPicker();" aria-label="Return Date (DD/MM/YYYY)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        </div>
                     </div>
 
                     <!-- Travellers (Adults, Children, Senior Citizens) & Class -->
@@ -969,44 +1033,44 @@
             </div>
         </div>
 
-        <!-- VIEW 2: 5-STEP BOOKING WIZARD -->
-        <div id="checkout-view" class="hidden max-w-3xl mx-auto pb-24 pt-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-4">
+        <!-- VIEW 2: 4-STEP BOOKING WIZARD (OPENS ONLY AFTER FLIGHT SELECTION; PAGE 3 SHIFTED TO FIRST STEP) -->
+        <div id="checkout-view" class="hidden max-w-3xl mx-auto pb-28 pt-6">
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 mb-4">
                 <div class="flex items-center justify-between mb-3">
-                    <button type="button" onclick="handleWizardBack()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#001b94] hover:underline">
+                    <button type="button" onclick="handleWizardBack()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#087EBD] hover:text-[#081B33] transition">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span id="wizard-back-label">Back to Flights</span>
                     </button>
-                    <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-800">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#081B33]">
                         <span id="wizard-route-mini">Delhi ····· Kolkata</span>
-                        <button type="button" onclick="backToResults()" title="Change Flight" class="text-[#001b94] hover:text-blue-600">
+                        <button type="button" onclick="backToResults()" title="Change Flight" class="text-[#087EBD] hover:text-[#081B33] transition">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
                     </div>
                 </div>
 
-                <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-                    <span id="wizard-step-title" class="text-[#001b94]">Page 1 of 5: Fare Selection</span>
-                    <span id="wizard-next-hint" class="text-slate-400">Next Page: Passenger Details</span>
+                <div class="flex justify-between items-center text-xs font-bold mb-2">
+                    <span id="wizard-step-title" class="text-[#081B33]">Step 1 of 4: Flight &amp; Fare Selection</span>
+                    <span id="wizard-next-hint" class="text-slate-400">Next: Passenger Details</span>
                 </div>
-                <div class="grid grid-cols-5 gap-1.5">
-                    <div id="prog-1" class="h-1.5 rounded-full bg-[#001b94] transition-all"></div>
+                <div class="grid grid-cols-4 gap-2">
+                    <div id="prog-1" class="h-1.5 rounded-full bg-[#087EBD] transition-all"></div>
                     <div id="prog-2" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
                     <div id="prog-3" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
                     <div id="prog-4" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
-                    <div id="prog-5" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
                 </div>
             </div>
 
-            <!-- PAGE / STEP 1 -->
+            <!-- STEP 1 (SHIFTED PAGE 3): SELECTED FLIGHT SUMMARY + FARE FLEXIBILITY & TRAVEL ADD-ONS -->
             <div id="wizard-step-1" class="space-y-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <div class="indigo-dark text-white rounded-full py-2.5 px-6 flex items-center justify-between font-extrabold text-sm sm:text-base shadow-sm">
+                <!-- Selected Flight Carry-Forward Summary Card -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
+                    <div class="bg-[#081B33] text-white rounded-xl py-2.5 px-5 flex items-center justify-between font-bold text-sm sm:text-base shadow-xs">
                         <span id="s1-origin-code">DEL</span>
                         <div class="flex-grow mx-4 flex items-center justify-center">
-                            <span class="h-[1.5px] w-full bg-white/40"></span>
-                            <i class="fa-solid fa-plane mx-2 text-xs text-sky-300"></i>
-                            <span class="h-[1.5px] w-full bg-white/40"></span>
+                            <span class="h-[1.5px] w-full bg-white/30"></span>
+                            <i class="fa-solid fa-plane mx-2 text-xs text-[#32C5D2]"></i>
+                            <span class="h-[1.5px] w-full bg-white/30"></span>
                         </div>
                         <span id="s1-dest-code">CCU</span>
                     </div>
@@ -1015,93 +1079,23 @@
                         Round Trip Return Date: <span id="s1-return-date-text">--</span>
                     </div>
 
-                    <div class="mt-4 flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <span class="inline-block bg-sky-100 text-[#001b94] text-xs font-extrabold px-3 py-1 rounded-full" id="s1-cabin-badge">Economy</span>
-                            <p class="text-xs text-slate-500 mt-1" id="s1-flight-meta">Flight details</p>
+                    <div class="mt-4 flex flex-wrap justify-between items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <div id="s1-airline-logo-slot" class="airline-logo-box"></div>
+                            <div>
+                                <span class="inline-block bg-sky-50 text-[#081B33] border border-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full" id="s1-cabin-badge">Economy</span>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1" id="s1-flight-meta">Flight details</p>
+                            </div>
                         </div>
                         <div class="text-right">
-                            <p class="text-xl font-black text-[#001b94]" id="s1-top-fare">₹0</p>
-                            <p class="text-[11px] font-bold text-emerald-600">+ Instant Promo Eligible</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 rounded-2xl border-2 border-[#001b94] bg-gradient-to-b from-blue-50/50 to-white p-5 relative overflow-hidden">
-                        <span class="absolute top-0 right-0 bg-sky-100 text-[#001b94] text-xs font-extrabold px-3.5 py-1 rounded-bl-xl">
-                            Saver fare
-                        </span>
-                        <div class="mb-4">
-                            <p class="text-2xl font-black text-slate-900" id="s1-card-fare">₹0</p>
-                            <p id="s1-promo-subtitle" class="text-xs font-semibold text-emerald-600 mt-0.5">+ Instant Discount Eligible on Checkout</p>
-                        </div>
-                        <div class="space-y-3 border-t border-slate-200/80 pt-3.5 text-xs sm:text-sm text-slate-700">
-                            <div class="flex items-center gap-3">
-                                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-briefcase"></i>
-                                </div>
-                                <span><strong>7 kg</strong> Cabin bag allowance</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-suitcase-rolling"></i>
-                                </div>
-                                <span><strong>15 kg</strong> Check-in bag allowance</span>
-                            </div>
+                            <p class="text-xl font-extrabold text-[#081B33]" id="s1-top-fare">₹0</p>
+                            <p id="s1-promo-subtitle" class="text-[11px] font-semibold text-emerald-600">+ Instant Promo Eligible</p>
+                            <span id="s1-card-fare" class="hidden">₹0</span>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- PAGE / STEP 2 -->
-            <div id="wizard-step-2" class="hidden space-y-4">
-                <form id="step2-passenger-form" onsubmit="submitStep2AndGoNext(event)" class="space-y-4">
-                    <div id="passenger-fields-container" class="space-y-4"></div>
-
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-                        <h3 class="text-base font-extrabold text-slate-900">Contact &amp; GST Details</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                            <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Country Code</label>
-                                <div class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800">🇮🇳 +91</div>
-                            </div>
-                            <div class="sm:col-span-9">
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Mobile number *</label>
-                                <input type="tel" id="contact-phone" required pattern="[6-9][0-9]{9}" placeholder="Enter 10-digit mobile number" class="w-full bg-white border border-slate-300 focus:border-[#001b94] rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Email ID (For E-Ticket) *</label>
-                            <input type="email" id="contact-email" required placeholder="name@example.com" class="w-full bg-white border border-slate-300 focus:border-[#001b94] rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
-                        </div>
-
-                        <!-- Optional GST Invoice Section (Corporate / B2B Trust Feature) -->
-                        <div class="pt-2 border-t border-slate-100">
-                            <label class="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-slate-800">
-                                <input type="checkbox" id="gst-toggle-checkbox" onchange="toggleGstFields()" class="w-4 h-4 rounded accent-[#001b94]">
-                                <span>Add GST Details for Tax Invoice (Optional)</span>
-                            </label>
-                            <div id="gst-fields-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">GST Number (GSTIN)</label>
-                                    <input type="text" id="gst-number-input" maxlength="15" placeholder="22AAAAA0000A1Z5" class="w-full uppercase bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Registered Company Name</label>
-                                    <input type="text" id="gst-company-input" placeholder="e.g. Acme Solutions Pvt Ltd" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none">
-                                </div>
-                            </div>
-                        </div>
-
-                        <label class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-slate-600">
-                            <input type="checkbox" id="terms-checkbox" checked required class="mt-0.5 w-4 h-4 rounded accent-[#001b94]">
-                            <span>I agree to SkyAir's <button type="button" onclick="openPolicyModal('terms')" class="text-[#001b94] underline font-semibold">Conditions of Carriage</button> and <button type="button" onclick="openPolicyModal('privacy')" class="text-[#001b94] underline font-semibold">Privacy Policy</button>.</span>
-                        </label>
-                    </div>
-                </form>
-            </div>
-
-            <!-- PAGE / STEP 3: TRAVEL ADD-ONS & FLEXIBILITY (SS-STYLE) -->
-            <div id="wizard-step-3" class="hidden space-y-4">
+                <!-- Shifted Page 3 Content: Fare Flexibility Tier, Travel Insurance & Extra Baggage -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
@@ -1214,8 +1208,56 @@
                 </div>
             </div>
 
-            <!-- PAGE / STEP 4: SEAT MAP -->
-            <div id="wizard-step-4" class="hidden space-y-4">
+            <!-- PAGE / STEP 2 -->
+            <div id="wizard-step-2" class="hidden space-y-4">
+                <form id="step2-passenger-form" onsubmit="submitStep2AndGoNext(event)" class="space-y-4">
+                    <div id="passenger-fields-container" class="space-y-4"></div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                        <h3 class="text-base font-extrabold text-slate-900">Contact &amp; GST Details</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Country Code</label>
+                                <div class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800">🇮🇳 +91</div>
+                            </div>
+                            <div class="sm:col-span-9">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Mobile number *</label>
+                                <input type="tel" id="contact-phone" required pattern="[6-9][0-9]{9}" placeholder="Enter 10-digit mobile number" class="w-full bg-white border border-slate-300 focus:border-[#001b94] rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Email ID (For E-Ticket) *</label>
+                            <input type="email" id="contact-email" required placeholder="name@example.com" class="w-full bg-white border border-slate-300 focus:border-[#001b94] rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
+                        </div>
+
+                        <!-- Optional GST Invoice Section (Corporate / B2B Trust Feature) -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-slate-800">
+                                <input type="checkbox" id="gst-toggle-checkbox" onchange="toggleGstFields()" class="w-4 h-4 rounded accent-[#001b94]">
+                                <span>Add GST Details for Tax Invoice (Optional)</span>
+                            </label>
+                            <div id="gst-fields-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">GST Number (GSTIN)</label>
+                                    <input type="text" id="gst-number-input" maxlength="15" placeholder="22AAAAA0000A1Z5" class="w-full uppercase bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Registered Company Name</label>
+                                    <input type="text" id="gst-company-input" placeholder="e.g. Acme Solutions Pvt Ltd" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-slate-600">
+                            <input type="checkbox" id="terms-checkbox" checked required class="mt-0.5 w-4 h-4 rounded accent-[#001b94]">
+                            <span>I agree to SkyAir's <button type="button" onclick="openPolicyModal('terms')" class="text-[#001b94] underline font-semibold">Conditions of Carriage</button> and <button type="button" onclick="openPolicyModal('privacy')" class="text-[#001b94] underline font-semibold">Privacy Policy</button>.</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STEP 3: SEAT MAP -->
+            <div id="wizard-step-3" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                     <div class="indigo-dark text-white rounded-full py-2 px-5 flex items-center justify-between font-extrabold text-xs sm:text-sm mb-4">
                         <span id="s4-origin-code">DEL</span>
@@ -1252,8 +1294,8 @@
                 </div>
             </div>
 
-            <!-- PAGE / STEP 5: REVIEW FARE & PROCEED TO UPI PAYMENT POPUP -->
-            <div id="wizard-step-5" class="hidden space-y-4">
+            <!-- STEP 4: REVIEW FARE & PROCEED TO UPI PAYMENT POPUP -->
+            <div id="wizard-step-4" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                     <h3 class="text-base font-extrabold text-slate-900 mb-3">Apply SkyAir Promo Code</h3>
                     <div class="flex gap-2">
@@ -1600,174 +1642,171 @@
             </div>
         </div>
 
-        <!-- VIEW 4: HIDDEN ADMIN PAGE -->
-        <div id="admin-page-view" class="hidden max-w-4xl mx-auto pt-6 pb-16">
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <!-- VIEW 4: COMPLETELY SEPARATE FULL-SCREEN ADMIN DASHBOARD -->
+        <div id="admin-page-view" class="hidden fixed inset-0 z-50 bg-slate-100 flex flex-col lg:flex-row overflow-hidden">
+            <!-- Admin Mobile Top Header -->
+            <div class="lg:hidden bg-[#081B33] text-white px-4 py-3 flex items-center justify-between border-b border-slate-800 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-white rounded-lg px-2 py-1">
+                        <img data-skyair-logo="true" alt="SkyAir India" class="h-5 w-auto object-contain" />
+                    </div>
+                    <span class="text-xs font-bold text-[#32C5D2] uppercase tracking-wider">Admin</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleAdminMobileSidebar()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                        <i class="fa-solid fa-bars mr-1"></i> Menu
+                    </button>
+                    <button type="button" onclick="logoutAdminSession()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Sidebar Navigation -->
+            <aside id="admin-sidebar" class="hidden lg:flex flex-col w-full lg:w-64 bg-[#081B33] text-white border-r border-slate-800 shrink-0 overflow-y-auto">
+                <div class="p-5 border-b border-slate-800 hidden lg:block">
+                    <div class="bg-white rounded-xl px-3 py-2 inline-flex items-center shadow-xs">
+                        <img data-skyair-logo="true" alt="SkyAir India" class="h-7 w-auto object-contain" />
+                    </div>
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-[#32C5D2] mt-3">Admin Control Panel</p>
+                    <p id="admin-sidebar-email" class="text-[11px] text-slate-400 truncate mt-0.5">Authorized Admin</p>
+                </div>
+
+                <nav class="p-3 space-y-1 flex-1" aria-label="Admin Navigation">
+                    <button type="button" id="adm-nav-overview" onclick="switchAdminSection('overview')" class="admin-nav-btn active">
+                        <i class="fa-solid fa-chart-pie"></i><span>Dashboard / Overview</span>
+                    </button>
+                    <button type="button" id="adm-nav-bookings" onclick="switchAdminSection('bookings')" class="admin-nav-btn">
+                        <i class="fa-solid fa-ticket"></i><span>Bookings</span>
+                    </button>
+                    <button type="button" id="adm-nav-utr" onclick="switchAdminSection('utr')" class="admin-nav-btn">
+                        <i class="fa-solid fa-indian-rupee-sign"></i><span>UTR Management</span>
+                    </button>
+                    <button type="button" id="adm-nav-refunds" onclick="switchAdminSection('refunds')" class="admin-nav-btn">
+                        <i class="fa-solid fa-rotate-left"></i><span>Refund Management</span>
+                    </button>
+                    <button type="button" id="adm-nav-customers" onclick="switchAdminSection('customers')" class="admin-nav-btn">
+                        <i class="fa-solid fa-users"></i><span>Customer Management</span>
+                    </button>
+                    <button type="button" id="adm-nav-searches" onclick="switchAdminSection('searches')" class="admin-nav-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i><span>Flight Search History</span>
+                    </button>
+                    <button type="button" id="adm-nav-theme" onclick="switchAdminSection('theme')" class="admin-nav-btn">
+                        <i class="fa-solid fa-palette"></i><span>Theme &amp; Colors</span>
+                    </button>
+                    <button type="button" id="adm-nav-settings" onclick="switchAdminSection('settings')" class="admin-nav-btn">
+                        <i class="fa-solid fa-sliders"></i><span>Settings</span>
+                    </button>
+                </nav>
+
+                <div class="p-3 border-t border-slate-800 space-y-2">
+                    <button type="button" onclick="closeAdminPage()" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-globe"></i><span>Return to Website</span>
+                    </button>
+                    <button type="button" onclick="logoutAdminSession()" class="w-full flex items-center justify-center gap-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Admin Main Content Workspace -->
+            <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                <!-- Admin Workspace Top Bar -->
+                <div class="bg-white border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full">Hidden Admin Panel</span>
-                        <h2 class="text-lg font-extrabold mt-1">UTR Verification, PNR Ticket Generator &amp; Settings</h2>
+                        <h2 id="admin-active-section-title" class="text-lg font-bold text-[#081B33]">Dashboard / Overview</h2>
+                        <p class="text-xs text-slate-500">SkyAir India Authorized Operations Console</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="logoutAdminSession()" class="bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-xl">
-                            Lock Admin
-                        </button>
-                        <button type="button" onclick="closeAdminPage()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-                            Exit Admin
+                        <span id="admin-pending-badge" class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full">0 Pending UTR</span>
+                        <button type="button" onclick="refreshAllAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 transition">
+                            <i class="fa-solid fa-rotate mr-1"></i> Sync All
                         </button>
                     </div>
                 </div>
 
-                <div class="p-6 space-y-6">
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <div>
-                                <h3 class="text-base font-extrabold text-slate-900">Customer UTR Payments (Confirm UTR &amp; Generate PNR Ticket)</h3>
-                                <p class="text-xs text-slate-500">Confirm the UTR listed below — the official E-Ticket with PNR number will be generated immediately.</p>
-                            </div>
-                            <span id="admin-pending-badge" class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">0 Pending</span>
-                        </div>
-                        <div id="admin-utr-history-list" class="space-y-3 max-h-[420px] overflow-y-auto text-xs"></div>
-                    </div>
+                <!-- Scrollable Admin Section Panels -->
+                <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
 
-                    <div class="pt-5 border-t border-slate-200 space-y-5">
-                        <h3 class="text-sm font-extrabold text-slate-900">Discount, Offer Highlight &amp; Merchant UPI Settings</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Default Discount % (0 - 90)</label>
-                                <input type="number" id="admin-discount-percent" min="0" max="90" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                    <!-- SECTION 1: OVERVIEW -->
+                    <section id="admin-sec-overview" class="space-y-6">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+                                <p class="text-xs font-semibold text-slate-500">Total UTR / Bookings</p>
+                                <p id="adm-kpi-total-bookings" class="text-2xl font-extrabold text-[#081B33] mt-1">0</p>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Promo Code Label</label>
-                                <input type="text" id="admin-promo-code-input" class="w-full uppercase bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+                                <p class="text-xs font-semibold text-slate-500">Pending UTR Approval</p>
+                                <p id="adm-kpi-pending-utr" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Merchant UPI ID</label>
-                                <input type="text" id="admin-upi-id-input" placeholder="example@okaxis" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+                                <p class="text-xs font-semibold text-slate-500">Registered Customers</p>
+                                <p id="adm-kpi-customers" class="text-2xl font-extrabold text-[#087EBD] mt-1">0</p>
+                            </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+                                <p class="text-xs font-semibold text-slate-500">Active Refund Cases</p>
+                                <p id="adm-kpi-refunds" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Top UPI Offer Highlight Line (Editable)</label>
-                            <input type="text" id="admin-upi-highlight-input" placeholder="UPI Offer: Get Flat 35% OFF with code SKYAIR35 | Zero Convenience Fee on UPI!" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none">
-                        </div>
-
-                        <!-- Website Font Size Control -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <label class="text-xs font-extrabold text-slate-800">Website Font Size Scale (%)</label>
-                                <span id="admin-font-scale-display" class="text-xs font-black bg-blue-100 text-[#001b94] px-2.5 py-0.5 rounded-full">92%</span>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 class="text-sm font-bold text-[#081B33] mb-3">Quick Operations</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <button type="button" onclick="switchAdminSection('utr')" class="p-4 rounded-xl border border-slate-200 hover:border-[#087EBD] hover:bg-sky-50/40 text-left transition">
+                                    <p class="font-bold text-[#081B33]"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Verify Customer UTRs</p>
+                                    <p class="text-slate-500 mt-1">Approve UPI payments &amp; issue confirmed PNR e-tickets.</p>
+                                </button>
+                                <button type="button" onclick="switchAdminSection('refunds')" class="p-4 rounded-xl border border-slate-200 hover:border-[#087EBD] hover:bg-sky-50/40 text-left transition">
+                                    <p class="font-bold text-[#081B33]"><i class="fa-solid fa-rotate-left text-[#087EBD] mr-1.5"></i> Manage Refund Cases</p>
+                                    <p class="text-slate-500 mt-1">Assign verified refund case numbers to customer accounts.</p>
+                                </button>
+                                <button type="button" onclick="switchAdminSection('searches')" class="p-4 rounded-xl border border-slate-200 hover:border-[#087EBD] hover:bg-sky-50/40 text-left transition">
+                                    <p class="font-bold text-[#081B33]"><i class="fa-solid fa-magnifying-glass text-amber-600 mr-1.5"></i> Recent Flight Searches</p>
+                                    <p class="text-slate-500 mt-1">Inspect latest 20 genuine customer route searches.</p>
+                                </button>
+                                <button type="button" onclick="switchAdminSection('theme')" class="p-4 rounded-xl border border-slate-200 hover:border-[#087EBD] hover:bg-sky-50/40 text-left transition">
+                                    <p class="font-bold text-[#081B33]"><i class="fa-solid fa-palette text-purple-600 mr-1.5"></i> Theme &amp; Colors</p>
+                                    <p class="text-slate-500 mt-1">Customize website theme colors, presets &amp; font size.</p>
+                                </button>
                             </div>
-                            <input type="range" id="admin-font-scale-input" min="75" max="115" step="1" oninput="previewFontScale(this.value)" class="w-full accent-[#001b94] cursor-pointer">
-                            <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
-                                <span>Compact (80%)</span>
-                                <span>Default Small (92%)</span>
-                                <span>Standard (100%)</span>
-                            </div>
                         </div>
+                    </section>
 
-                        <!-- Website Theme Colors Customization -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+                    <!-- SECTION 2: BOOKINGS -->
+                    <section id="admin-sec-bookings" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h4 class="text-xs font-extrabold text-slate-900">Website Theme Colors (Live Customizable)</h4>
-                                    <p class="text-[11px] text-slate-500">Official SkyAir Palette: Midnight, Sky Blue, Aqua &amp; Sunrise.</p>
+                                    <h3 class="text-base font-bold text-[#081B33]">All Customer Bookings</h3>
+                                    <p class="text-xs text-slate-500">Confirmed, Pending Verification, and Unpaid Pending customer bookings.</p>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="applyThemePreset('SKYAIR_OFFICIAL')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border border-[#087EBD] bg-[#081B33] text-white hover:bg-[#087EBD] transition">
-                                        SkyAir Official Theme
-                                    </button>
-                                    <button type="button" onclick="applyThemePreset('BLUE_DEFAULT')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50 text-[#001b94] hover:bg-blue-100">
-                                        Classic Indigo
-                                    </button>
-                                    <button type="button" onclick="applyThemePreset('ORANGE_PRO')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border border-orange-300 bg-orange-50 text-[#ff6d01] hover:bg-orange-100">
-                                        Orange Luxury
-                                    </button>
-                                </div>
+                                <button type="button" onclick="loadAdminAllBookings()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 transition">
+                                    <i class="fa-solid fa-rotate mr-1"></i> Refresh
+                                </button>
                             </div>
-
-                            <!-- 4 SkyAir Official Theme Swatches -->
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Midnight</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-midnight" value="#081B33" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-midnight" value="#081B33" oninput="syncColorHex('midnight', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Sky Blue</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-skyblue" value="#087EBD" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-skyblue" value="#087EBD" oninput="syncColorHex('skyblue', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Aqua</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-aqua" value="#32C5D2" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-aqua" value="#32C5D2" oninput="syncColorHex('aqua', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Sunrise</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-sunrise" value="#FFB547" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-sunrise" value="#FFB547" oninput="syncColorHex('sunrise', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
+                            <div id="admin-all-bookings-list" class="overflow-x-auto text-xs">
+                                <p class="text-slate-500">Loading bookings...</p>
                             </div>
-
-                            <!-- Advanced Fine-Tune Colors -->
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs pt-1 border-t border-slate-200/70">
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Primary</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-primary" value="#087EBD" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-primary" value="#087EBD" oninput="syncColorHex('primary', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Hover</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-hover" value="#066699" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-hover" value="#066699" oninput="syncColorHex('hover', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Dark</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-dark" value="#081B33" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-dark" value="#081B33" oninput="syncColorHex('dark', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Light</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-light" value="#f0f9ff" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-light" value="#f0f9ff" oninput="syncColorHex('light', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                                    <label class="block font-bold text-slate-700 mb-1">Brand Text</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" id="admin-color-brandtext" value="#081B33" class="w-7 h-7 rounded cursor-pointer border-0">
-                                        <input type="text" id="admin-hex-brandtext" value="#081B33" oninput="syncColorHex('brandtext', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 pt-1">
-                                <input type="checkbox" id="admin-use-custom-theme" class="w-4 h-4 rounded accent-[#087EBD]">
-                                <span>Activate Custom Theme Colors across Website Buttons &amp; Header</span>
-                            </label>
                         </div>
+                    </section>
 
-                        <!-- ADMIN REFUND CASE MANAGEMENT (CREATE, ASSIGN BY VERIFIED EMAIL + PNR, UPDATE STATUS) -->
-                        <div class="pt-5 border-t border-slate-200 space-y-4">
+                    <!-- SECTION 3: UTR MANAGEMENT -->
+                    <section id="admin-sec-utr" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                            <div>
+                                <h3 class="text-base font-bold text-[#081B33]">Customer UTR Payments (Confirm UTR &amp; Generate PNR Ticket)</h3>
+                                <p class="text-xs text-slate-500">Confirm any pending UTR below to issue the official confirmed E-Ticket immediately.</p>
+                            </div>
+                            <div id="admin-utr-history-list" class="space-y-3 text-xs"></div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 4: REFUND MANAGEMENT -->
+                    <section id="admin-sec-refunds" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-slate-900">Refund Case Management (Admin Only)</h3>
+                                    <h3 class="text-base font-bold text-[#081B33]">Refund Case Management</h3>
                                     <p class="text-xs text-slate-500">Create and assign verified refund cases linked strictly to the customer's Firebase UID via Email + PNR.</p>
                                 </div>
                                 <button type="button" onclick="loadAdminRefundCases()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 transition">
@@ -1814,22 +1853,42 @@
 
                                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                                     <p id="admin-ref-feedback" class="text-xs font-bold hidden"></p>
-                                    <button type="submit" id="admin-ref-submit-btn" class="ml-auto bg-[#087EBD] hover:bg-[#066699] text-white font-extrabold px-5 py-2 rounded-xl text-xs transition">
+                                    <button type="submit" id="admin-ref-submit-btn" class="ml-auto bg-[#087EBD] hover:bg-[#066699] text-white font-bold px-5 py-2 rounded-xl text-xs transition">
                                         <i class="fa-solid fa-plus mr-1"></i> Verify Ownership &amp; Save Refund Case
                                     </button>
                                 </div>
                             </form>
 
-                            <div id="admin-refund-cases-list" class="space-y-2.5 max-h-72 overflow-y-auto text-xs">
+                            <div id="admin-refund-cases-list" class="space-y-2.5 text-xs">
                                 <p class="text-slate-500">Loading refund cases...</p>
                             </div>
                         </div>
+                    </section>
 
-                        <!-- RECENT FLIGHT SEARCHES (AUTHORIZED ADMINS ONLY - LATEST 20) -->
-                        <div class="pt-5 border-t border-slate-200 space-y-3">
+                    <!-- SECTION 5: CUSTOMER MANAGEMENT -->
+                    <section id="admin-sec-customers" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-slate-900">Recent Flight Searches (Latest 20 Genuine Customer Searches)</h3>
+                                    <h3 class="text-base font-bold text-[#081B33]">Customer Management</h3>
+                                    <p class="text-xs text-slate-500">Registered SkyAir customer accounts from Firebase Firestore (authorized admins only).</p>
+                                </div>
+                                <button type="button" onclick="loadAdminCustomersList()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 transition">
+                                    <i class="fa-solid fa-rotate mr-1"></i> Refresh
+                                </button>
+                            </div>
+                            <div id="admin-customers-list" class="overflow-x-auto text-xs">
+                                <p class="text-slate-500">Loading customers...</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 6: FLIGHT SEARCH HISTORY -->
+                    <section id="admin-sec-searches" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-base font-bold text-[#081B33]">Recent Flight Searches (Latest 20 Genuine Customer Searches)</h3>
                                     <p class="text-xs text-slate-500">Live customer search telemetry visible strictly to authorized admins.</p>
                                 </div>
                                 <button type="button" onclick="loadAdminRecentSearches()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 transition">
@@ -1840,14 +1899,164 @@
                                 <p class="text-slate-500">Loading recent searches...</p>
                             </div>
                         </div>
+                    </section>
 
-                        <div class="flex items-center justify-between gap-3 pt-1">
-                            <span id="admin-save-msg" class="text-xs font-bold text-emerald-600 hidden">✓ Settings saved!</span>
-                            <button type="button" onclick="saveAdminSettings()" class="ml-auto indigo-dark hover:bg-blue-900 text-white font-extrabold px-6 py-2.5 rounded-xl text-sm">
-                                Save Admin Changes
-                            </button>
+                    <!-- SECTION 7: THEME & COLORS (LIVE CUSTOMIZABLE) -->
+                    <section id="admin-sec-theme" class="hidden space-y-5">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-5">
+                            <div>
+                                <h3 class="text-base font-bold text-[#081B33]">Website Theme &amp; Color Customization</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Change website colors, apply official presets, or adjust font size scale.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs font-extrabold text-slate-800">Website Font Size Scale (%)</label>
+                                    <span id="admin-font-scale-display" class="text-xs font-black bg-blue-100 text-[#081B33] px-2.5 py-0.5 rounded-full">92%</span>
+                                </div>
+                                <input type="range" id="admin-font-scale-input" min="75" max="115" step="1" oninput="previewFontScale(this.value)" class="w-full accent-[#087EBD] cursor-pointer">
+                                <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+                                    <span>Compact (80%)</span>
+                                    <span>Default Small (92%)</span>
+                                    <span>Standard (100%)</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-xs font-extrabold text-slate-900">Website Theme Colors (Live Customizable)</h4>
+                                        <p class="text-[11px] text-slate-500">Official SkyAir Palette: Midnight, Sky Blue, Aqua &amp; Sunrise.</p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="applyThemePreset('SKYAIR_OFFICIAL')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border border-[#087EBD] bg-[#081B33] text-white hover:bg-[#087EBD] transition">
+                                            SkyAir Official Theme
+                                        </button>
+                                        <button type="button" onclick="applyThemePreset('BLUE_DEFAULT')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50 text-[#001b94] hover:bg-blue-100">
+                                            Classic Indigo
+                                        </button>
+                                        <button type="button" onclick="applyThemePreset('ORANGE_PRO')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border border-orange-300 bg-orange-50 text-[#ff6d01] hover:bg-orange-100">
+                                            Orange Luxury
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Midnight</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-midnight" value="#081B33" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-midnight" value="#081B33" oninput="syncColorHex('midnight', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Sky Blue</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-skyblue" value="#087EBD" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-skyblue" value="#087EBD" oninput="syncColorHex('skyblue', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Aqua</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-aqua" value="#32C5D2" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-aqua" value="#32C5D2" oninput="syncColorHex('aqua', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Sunrise</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-sunrise" value="#FFB547" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-sunrise" value="#FFB547" oninput="syncColorHex('sunrise', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs pt-1 border-t border-slate-200/70">
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Primary</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-primary" value="#087EBD" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-primary" value="#087EBD" oninput="syncColorHex('primary', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Hover</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-hover" value="#066699" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-hover" value="#066699" oninput="syncColorHex('hover', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Dark</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-dark" value="#081B33" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-dark" value="#081B33" oninput="syncColorHex('dark', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Light</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-light" value="#f0f9ff" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-light" value="#f0f9ff" oninput="syncColorHex('light', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                        <label class="block font-bold text-slate-700 mb-1">Brand Text</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="admin-color-brandtext" value="#081B33" class="w-7 h-7 rounded cursor-pointer border-0">
+                                            <input type="text" id="admin-hex-brandtext" value="#081B33" oninput="syncColorHex('brandtext', this.value)" class="w-full font-mono text-[11px] font-bold uppercase outline-none">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 pt-1">
+                                    <input type="checkbox" id="admin-use-custom-theme" class="w-4 h-4 rounded accent-[#087EBD]">
+                                    <span>Activate Custom Theme Colors across Website Buttons &amp; Header</span>
+                                </label>
+                            </div>
+
+
+                            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                <span id="admin-theme-save-msg" class="text-xs font-bold text-emerald-600 hidden">✓ Theme &amp; Colors saved!</span>
+                                <button type="button" onclick="saveAdminSettings()" class="ml-auto bg-[#081B33] hover:bg-[#087EBD] text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">
+                                    Save Theme &amp; Colors
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    </section>
+
+                    <!-- SECTION 8: SETTINGS -->
+                    <section id="admin-sec-settings" class="hidden space-y-5">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-5">
+                            <h3 class="text-base font-bold text-[#081B33]">Discount, Offer Highlight, Merchant UPI &amp; Theme Settings</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Default Discount % (0 - 90)</label>
+                                    <input type="number" id="admin-discount-percent" min="0" max="90" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Promo Code Label</label>
+                                    <input type="text" id="admin-promo-code-input" class="w-full uppercase bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Merchant UPI ID</label>
+                                    <input type="text" id="admin-upi-id-input" placeholder="example@okaxis" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Top UPI Offer Highlight Line (Editable)</label>
+                                <input type="text" id="admin-upi-highlight-input" placeholder="UPI Offer: Get Flat 35% OFF with code SKYAIR35 | Zero Convenience Fee on UPI!" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none">
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3 pt-1">
+                                <span id="admin-save-msg" class="text-xs font-bold text-emerald-600 hidden">✓ Settings saved!</span>
+                                <button type="button" onclick="saveAdminSettings()" class="ml-auto bg-[#081B33] hover:bg-[#087EBD] text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">
+                                    Save Admin Changes
+                                </button>
+                            </div>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
@@ -2415,7 +2624,7 @@
     </div>
 
     <!-- ==================== PROFESSIONAL OTA FOOTER ==================== -->
-    <footer class="bg-slate-900 text-slate-400 text-xs py-10 px-4 border-t border-slate-800 mt-auto no-print">
+    <footer id="customer-main-footer" class="bg-[#081B33] text-slate-300 text-xs py-10 px-4 border-t border-slate-800 mt-auto no-print">
         <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
             <div>
                 <div class="inline-flex items-center bg-white rounded-xl px-3 py-1.5 shadow-xs">
@@ -2453,10 +2662,13 @@
                 </ul>
             </div>
             <div>
-                <h4 class="text-white font-extrabold uppercase tracking-wider mb-3">Support &amp; Compliance</h4>
-                <p class="leading-relaxed">Email: <span class="text-slate-200 font-semibold">support@flyskyair.shop</span></p>
-                <p class="mt-1 leading-relaxed">Hours: 24/7 Flight Desk (IST)</p>
-                <p class="mt-1 text-[11px] text-slate-500">All fares are subject to DGCA guidelines &amp; live airline inventory.</p>
+                <h4 class="text-white font-bold uppercase tracking-wider mb-3">Support &amp; Business Info</h4>
+                <p class="leading-relaxed">Email: <span class="text-slate-100 font-semibold">support@flyskyair.shop</span></p>
+                <p class="mt-1.5 leading-relaxed">Hours: 24/7 Flight Desk (IST)</p>
+                <div class="mt-2.5 inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5 text-slate-100 font-mono text-[11px] font-semibold tracking-wide">
+                    <span>GSTIN: 29AABCS3895B1Z8</span>
+                </div>
+                <p class="mt-2 text-[11px] text-slate-400">All fares are subject to DGCA guidelines &amp; live airline inventory.</p>
             </div>
         </div>
         <div class="max-w-7xl mx-auto pt-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-slate-500">
@@ -3232,24 +3444,200 @@
             });
 
             document.getElementById('admin-save-msg').classList.add('hidden');
-            renderAdminUtrHistory();
-            loadAdminRecentSearches();
-            loadAdminRefundCases();
+            const adminEmailEl = document.getElementById('admin-sidebar-email');
+            if (adminEmailEl && firebaseAuth?.currentUser?.email) {
+                adminEmailEl.textContent = firebaseAuth.currentUser.email;
+            }
 
-            document.getElementById('hero-search-section').classList.add('hidden');
-            document.getElementById('results-view').classList.add('hidden');
-            document.getElementById('checkout-view').classList.add('hidden');
-            document.getElementById('ticket-view').classList.add('hidden');
+            // Completely hide ALL customer-facing UI so Admin Dashboard is 100% separate
+            [
+                'customer-top-offer-bar',
+                'customer-main-header',
+                'hero-search-section',
+                'results-view',
+                'homepage-genuine-sections',
+                'checkout-view',
+                'ticket-view',
+                'customer-main-footer',
+                'skyair-bottom-nav',
+                'skymate-ai-widget'
+            ].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+
+            document.body.classList.add('admin-mode');
             document.getElementById('admin-page-view').classList.remove('hidden');
+            switchAdminSection('overview');
+            refreshAllAdminData();
             pushNavigationState('ADMIN', 1);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function closeAdminPage() {
             document.getElementById('admin-page-view').classList.add('hidden');
-            document.getElementById('hero-search-section').classList.remove('hidden');
-            document.getElementById('results-view').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.body.classList.remove('admin-mode');
+            [
+                'customer-top-offer-bar',
+                'customer-main-header',
+                'customer-main-footer',
+                'skyair-bottom-nav',
+                'skymate-ai-widget'
+            ].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+            resetToSearch(true);
+        }
+
+        function toggleAdminMobileSidebar() {
+            const sb = document.getElementById('admin-sidebar');
+            if (!sb) return;
+            sb.classList.toggle('hidden');
+            sb.classList.toggle('flex');
+        }
+
+        function switchAdminSection(sectionKey) {
+            const titles = {
+                overview: 'Dashboard / Overview',
+                bookings: 'Bookings',
+                utr: 'UTR Management',
+                refunds: 'Refund Management',
+                customers: 'Customer Management',
+                searches: 'Flight Search History',
+                theme: 'Theme & Colors',
+                settings: 'Settings'
+            };
+            Object.keys(titles).forEach(k => {
+                document.getElementById(`admin-sec-${k}`)?.classList.toggle('hidden', k !== sectionKey);
+                document.getElementById(`adm-nav-${k}`)?.classList.toggle('active', k === sectionKey);
+            });
+            const titleEl = document.getElementById('admin-active-section-title');
+            if (titleEl) titleEl.textContent = titles[sectionKey] || 'Dashboard';
+
+            // Auto-close mobile sidebar after picking a section
+            if (window.innerWidth < 1024) {
+                const sb = document.getElementById('admin-sidebar');
+                if (sb && !sb.classList.contains('hidden')) {
+                    sb.classList.add('hidden');
+                    sb.classList.remove('flex');
+                }
+            }
+
+            if (sectionKey === 'bookings') loadAdminAllBookings();
+            if (sectionKey === 'customers') loadAdminCustomersList();
+            if (sectionKey === 'refunds') loadAdminRefundCases();
+            if (sectionKey === 'searches') loadAdminRecentSearches();
+            if (sectionKey === 'utr') renderAdminUtrHistory();
+        }
+
+        function refreshAllAdminData() {
+            renderAdminUtrHistory();
+            loadAdminAllBookings();
+            loadAdminRefundCases();
+            loadAdminCustomersList();
+            loadAdminRecentSearches();
+            const kpiTotal = document.getElementById('adm-kpi-total-bookings');
+            const kpiPending = document.getElementById('adm-kpi-pending-utr');
+            if (kpiTotal) kpiTotal.textContent = verifiedUtrList.length;
+            if (kpiPending) kpiPending.textContent = verifiedUtrList.filter(i => i.status !== 'CONFIRMED').length;
+        }
+
+        async function loadAdminAllBookings() {
+            const container = document.getElementById('admin-all-bookings-list');
+            if (!container) return;
+            if (!isAdminAuthenticated()) {
+                container.innerHTML = `<p class="text-rose-600 font-semibold">Admin authentication required.</p>`;
+                return;
+            }
+            container.innerHTML = `<p class="text-slate-500">Loading customer bookings...</p>`;
+            const map = new Map();
+            verifiedUtrList.forEach(r => { if (r.bookingData?.pnr) map.set(r.bookingData.pnr, r.bookingData); });
+            try {
+                if (firebaseDb) {
+                    const snap = await firebaseDb.collection('skyair_customer_bookings').orderBy('createdAtMs', 'desc').limit(50).get();
+                    snap.forEach(doc => {
+                        const d = doc.data();
+                        if (d && d.pnr) map.set(d.pnr, d);
+                    });
+                }
+            } catch (_) {}
+
+            const rows = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            const kpiTotal = document.getElementById('adm-kpi-total-bookings');
+            if (kpiTotal) kpiTotal.textContent = rows.length;
+
+            if (rows.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 py-3">No genuine bookings recorded yet.</p>`;
+                return;
+            }
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                            <th class="py-2 pr-3">PNR</th>
+                            <th class="py-2 pr-3">Route &amp; Date</th>
+                            <th class="py-2 pr-3">Passenger / Email</th>
+                            <th class="py-2 pr-3">Amount</th>
+                            <th class="py-2 pr-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200/70">
+                        ${rows.map(b => {
+                            const flt = b.flight || {};
+                            const stColor = b.status === 'CONFIRMED' ? 'bg-emerald-100 text-emerald-800' : (b.status === 'PENDING_PAYMENT' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+                            return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 pr-3 font-mono font-bold text-[#081B33]">${b.pnr}</td>
+                                <td class="py-2.5 pr-3 font-semibold text-slate-800 whitespace-nowrap">${flt.originCode || '--'} → ${flt.destCode || '--'} (${flt.date || '--'})</td>
+                                <td class="py-2.5 pr-3 text-slate-700">${b.passengers?.[0]?.name || 'Passenger'}<br><span class="text-[10px] text-slate-500">${b.customerEmail || b.email || '--'}</span></td>
+                                <td class="py-2.5 pr-3 font-bold text-slate-900">₹${Number(b.totalPaid || 0).toLocaleString('en-IN')}</td>
+                                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stColor}">${b.status || 'PENDING'}</span></td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>`;
+        }
+
+        async function loadAdminCustomersList() {
+            const container = document.getElementById('admin-customers-list');
+            if (!container) return;
+            if (!isAdminAuthenticated()) {
+                container.innerHTML = `<p class="text-rose-600 font-semibold">Admin authentication required.</p>`;
+                return;
+            }
+            if (!firebaseDb) {
+                container.innerHTML = `<p class="text-slate-500">Firestore unavailable.</p>`;
+                return;
+            }
+            container.innerHTML = `<p class="text-slate-500">Loading registered customers...</p>`;
+            try {
+                const snap = await firebaseDb.collection('skyair_users').orderBy('createdAtMs', 'desc').limit(50).get();
+                const users = [];
+                snap.forEach(doc => users.push(doc.data()));
+                const kpiCust = document.getElementById('adm-kpi-customers');
+                if (kpiCust) kpiCust.textContent = users.length;
+                if (users.length === 0) {
+                    container.innerHTML = `<p class="text-slate-500 py-3">No registered customer profiles yet.</p>`;
+                    return;
+                }
+                container.innerHTML = `
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                                <th class="py-2 pr-3">Name</th>
+                                <th class="py-2 pr-3">Email ID</th>
+                                <th class="py-2 pr-3">Mobile</th>
+                                <th class="py-2">Joined (IST)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200/70">
+                            ${users.map(u => `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2.5 pr-3 font-bold text-[#081B33]">${u.name || '--'}</td>
+                                    <td class="py-2.5 pr-3 text-slate-700">${u.email || '--'}</td>
+                                    <td class="py-2.5 pr-3 font-mono text-slate-700">${u.mobile || '--'}</td>
+                                    <td class="py-2.5 text-slate-500 whitespace-nowrap">${u.createdAtIst || '--'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
+            } catch (err) {
+                container.innerHTML = `<p class="text-rose-600">Unable to load customers: ${err?.message || 'Check Firestore rules'}</p>`;
+            }
         }
 
         function saveAdminSettings() {
@@ -3288,7 +3676,8 @@
             applyAdminSettingsToUI();
             if (currentFlights.length > 0) sortFlights('cheapest');
             if (selectedFlight) recalculateFareBreakdown();
-            document.getElementById('admin-save-msg').classList.remove('hidden');
+            document.getElementById('admin-save-msg')?.classList.remove('hidden');
+            document.getElementById('admin-theme-save-msg')?.classList.remove('hidden');
             showToast('Admin settings, theme colors & font size updated!', 'info');
         }
 
@@ -3534,6 +3923,21 @@
             document.getElementById(`${type}-dropdown-menu`)?.classList.add('hidden');
         }
 
+        function formatIsoToDdMmYyyy(isoStr) {
+            if (!isoStr || !isoStr.includes('-')) return 'dd/mm/yyyy';
+            const [y, m, d] = isoStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function updateDateDisplays() {
+            const depInput = document.getElementById('departure-date');
+            const retInput = document.getElementById('return-date');
+            const depDisp = document.getElementById('departure-date-display');
+            const retDisp = document.getElementById('return-date-display');
+            if (depDisp && depInput) depDisp.textContent = formatIsoToDdMmYyyy(depInput.value);
+            if (retDisp && retInput) retDisp.textContent = formatIsoToDdMmYyyy(retInput.value);
+        }
+
         function setDefaultDates() {
             const dateInput = document.getElementById('departure-date');
             const returnInput = document.getElementById('return-date');
@@ -3546,6 +3950,7 @@
             returnInput.value = defaultReturn;
             currentSearchParams.date = defaultDate;
             currentSearchParams.returnDate = defaultReturn;
+            updateDateDisplays();
         }
 
         function syncMinReturnDate() {
@@ -3556,6 +3961,7 @@
             if (returnInput.value && returnInput.value < dateInput.value) {
                 returnInput.value = dateInput.value;
             }
+            updateDateDisplays();
         }
 
         function swapAirports() {
@@ -4255,6 +4661,10 @@
                 retBanner.classList.add('hidden');
             }
 
+            const s1LogoSlot = document.getElementById('s1-airline-logo-slot');
+            if (s1LogoSlot) {
+                s1LogoSlot.outerHTML = renderAirlineLogoHtml(selectedFlight.airline, selectedFlight.flightNumber, 'airline-logo-box').replace('<div ', '<div id="s1-airline-logo-slot" ');
+            }
             document.getElementById('s1-cabin-badge').textContent = `${selectedFlight.cabin} • ${formatTravellersBadgeText()}`;
             document.getElementById('s1-flight-meta').textContent = `${selectedFlight.airline} ${selectedFlight.flightNumber} • ${selectedFlight.departureTime} - ${selectedFlight.arrivalTime} (${selectedFlight.durationText})`;
             document.getElementById('s1-top-fare').textContent = `₹${grossTotal.toLocaleString('en-IN')}`;
@@ -4278,27 +4688,27 @@
         }
 
         function goToWizardStep(step, fromPopState = false) {
-            currentWizardStep = step;
+            currentWizardStep = Math.max(1, Math.min(4, step));
             document.getElementById('skyair-bottom-nav')?.classList.add('hidden');
-            if (!fromPopState) pushNavigationState('CHECKOUT', step);
+            if (!fromPopState) pushNavigationState('CHECKOUT', currentWizardStep);
             else { activeAppView = 'CHECKOUT'; updateGlobalBackButtonVisibility(); }
 
-            for (let i = 1; i <= 5; i++) {
-                document.getElementById(`wizard-step-${i}`).classList.toggle('hidden', i !== step);
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`wizard-step-${i}`)?.classList.toggle('hidden', i !== currentWizardStep);
                 const prog = document.getElementById(`prog-${i}`);
-                if (i < step) prog.className = 'h-1.5 rounded-full bg-emerald-500 transition-all';
-                else if (i === step) prog.className = 'h-1.5 rounded-full bg-[#001b94] transition-all';
+                if (!prog) continue;
+                if (i < currentWizardStep) prog.className = 'h-1.5 rounded-full bg-emerald-500 transition-all';
+                else if (i === currentWizardStep) prog.className = 'h-1.5 rounded-full bg-[#087EBD] transition-all';
                 else prog.className = 'h-1.5 rounded-full bg-slate-200 transition-all';
             }
 
             const stepMeta = {
-                1: { title: 'Page 1 of 5: Fare Selection', hint: 'Next Page: Passenger Details', back: 'Back to Flights', cta: 'Next Page' },
-                2: { title: 'Page 2 of 5: Passenger & Contact Details', hint: 'Next Page: Add-ons', back: 'Back to Page 1', cta: 'Next Page' },
-                3: { title: 'Page 3 of 5: Add-ons', hint: 'Next Page: Seat Selection', back: 'Back to Page 2', cta: 'Next Page' },
-                4: { title: 'Page 4 of 5: Seat Selection (Window ₹200)', hint: 'Next Page: UPI Payment & UTR', back: 'Back to Page 3', cta: 'Next Page: Payment' },
-                5: { title: 'Page 5 of 5: UPI Payment & UTR Verification', hint: 'Instant PNR Ticket Issuance', back: 'Back to Page 4', cta: 'Submit Booking' }
+                1: { title: 'Step 1 of 4: Flight & Fare Flexibility', hint: 'Next: Passenger Details', back: 'Back to Flights', cta: 'Continue' },
+                2: { title: 'Step 2 of 4: Passenger & Contact Details', hint: 'Next: Seat Selection', back: 'Back to Fare Options', cta: 'Continue to Seats' },
+                3: { title: 'Step 3 of 4: Seat Selection (Window ₹200)', hint: 'Next: Review & UPI Payment', back: 'Back to Passengers', cta: 'Continue to Payment' },
+                4: { title: 'Step 4 of 4: Review Fare & UPI Payment', hint: 'Instant PNR Ticket Issuance', back: 'Back to Seats', cta: 'Pay Now' }
             };
-            const meta = stepMeta[step];
+            const meta = stepMeta[currentWizardStep];
             document.getElementById('wizard-step-title').textContent = meta.title;
             document.getElementById('wizard-next-hint').textContent = meta.hint;
             document.getElementById('wizard-back-label').textContent = meta.back;
@@ -4307,19 +4717,20 @@
             const nextBtnText = document.getElementById('wizard-next-btn-text');
             const fare = recalculateFareBreakdown();
 
-            if (step === 5) {
-                nextBtn.className = 'bg-[#0d8a5c] hover:bg-[#0a724b] text-white font-extrabold px-8 py-3.5 rounded-full shadow-lg text-sm sm:text-base transition flex items-center gap-2';
+            if (currentWizardStep === 4) {
+                nextBtn.className = 'bg-[#0d8a5c] hover:bg-[#0a724b] active:scale-[0.98] text-white font-extrabold px-8 py-3.5 rounded-full shadow-lg text-sm sm:text-base transition flex items-center gap-2';
                 nextBtnText.textContent = `Pay ₹${fare.finalPayable.toLocaleString('en-IN')} Now`;
                 refreshUpiAppLinks(fare.finalPayable);
             } else {
-                nextBtn.className = 'indigo-dark hover:bg-blue-900 text-white font-extrabold px-8 py-3.5 rounded-full shadow-lg text-sm sm:text-base transition flex items-center gap-2';
+                nextBtn.className = 'bg-[#081B33] hover:bg-[#087EBD] active:scale-[0.98] text-white font-extrabold px-8 py-3.5 rounded-full shadow-lg text-sm sm:text-base transition flex items-center gap-2';
                 nextBtnText.textContent = meta.cta;
             }
 
-            if (step === 4) {
+            if (currentWizardStep === 3) {
                 renderPassengerSeatBadges();
                 renderAircraftSeatMap();
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function handleWizardBack() {
@@ -4386,8 +4797,7 @@
                     goToWizardStep(3);
                 }
             } else if (currentWizardStep === 3) goToWizardStep(4);
-            else if (currentWizardStep === 4) goToWizardStep(5);
-            else if (currentWizardStep === 5) completePaymentAndCreatePendingBooking();
+            else if (currentWizardStep === 4) completePaymentAndCreatePendingBooking();
         }
 
         function submitStep2AndGoNext(e) {
@@ -4597,7 +5007,7 @@
         function skipSeatSelection() {
             selectedSeats = [];
             recalculateFareBreakdown();
-            goToWizardStep(5);
+            goToWizardStep(4);
         }
 
         function selectCouponChip(code) {
@@ -4626,7 +5036,7 @@
                 feedbackEl.className = 'text-xs mt-2 font-bold text-rose-600 block';
             }
             const fare = recalculateFareBreakdown();
-            if (currentWizardStep === 5) {
+            if (currentWizardStep === 4) {
                 document.getElementById('wizard-next-btn-text').textContent = `Pay ₹${fare.finalPayable.toLocaleString('en-IN')} Now`;
             }
         }
@@ -5096,7 +5506,12 @@
 
         function openTicketByUtr(utrCode) {
             const record = verifiedUtrList.find(r => r.utr === utrCode);
-            if (record && record.bookingData) renderETicket(record.bookingData);
+            if (record && record.bookingData) {
+                document.body.classList.remove('admin-mode');
+                ['customer-top-offer-bar', 'customer-main-header', 'customer-main-footer', 'skyair-bottom-nav', 'skymate-ai-widget']
+                    .forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+                renderETicket(record.bookingData);
+            }
         }
 
         function openFareDetailsModal() {
@@ -6076,7 +6491,7 @@
             document.getElementById('ticket-view').classList.add('hidden');
             document.getElementById('admin-page-view').classList.add('hidden');
             document.getElementById('checkout-view').classList.remove('hidden');
-            goToWizardStep(5);
+            goToWizardStep(4);
             openUpiPaymentSheet();
         }
 
@@ -6422,6 +6837,8 @@
                 const snap = await firebaseDb.collection('skyair_refunds').orderBy('createdAtMs', 'desc').limit(30).get();
                 const cases = [];
                 snap.forEach(doc => cases.push(doc.data()));
+                const kpiRef = document.getElementById('adm-kpi-refunds');
+                if (kpiRef) kpiRef.textContent = cases.length;
                 if (cases.length === 0) {
                     container.innerHTML = `<p class="text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">No refund cases created yet.</p>`;
                     return;
@@ -6539,90 +6956,105 @@
         </div>
     </nav>
 
-    <!-- ==================== SKYMATE AI FLOATING CHATBOT WIDGET ==================== -->
+    <!-- ==================== SKYMATE AI FLOATING CHATBOT WIDGET (AVIATION MASCOT) ==================== -->
     <div id="skymate-ai-widget" class="fixed bottom-24 right-4 z-40 no-print">
         <button id="skymate-toggle-btn" type="button" onclick="toggleSkymateChat()" title="Chat with SkyMate AI"
-            class="flex items-center gap-2.5 bg-gradient-to-r from-[#001b94] via-[#0039c6] to-[#0284c7] text-white font-extrabold pl-2 pr-4 py-2 rounded-full shadow-2xl border-2 border-white/40 hover:scale-105 active:scale-95 transition">
-            <div class="relative w-10 h-10 rounded-full bg-white p-0.5 shadow-md flex items-center justify-center ai-cute-float">
-                <!-- Cute Animated Chibi AI Face SVG (Blinking Eyes + Waving Antenna) -->
-                <svg viewBox="0 0 48 48" class="w-full h-full rounded-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="24" cy="24" r="23" fill="#FFF7ED"/>
-                    <!-- Waving Cute Antenna -->
-                    <g class="ai-cute-antenna">
-                        <path d="M24 11V5.5" stroke="#FF6D01" stroke-width="2.4" stroke-linecap="round"/>
-                        <circle cx="24" cy="4.5" r="2.6" fill="#FF6D01"/>
-                    </g>
-                    <!-- Cute Chibi Head -->
-                    <rect x="11" y="12" width="26" height="23" rx="11.5" fill="#FFFFFF" stroke="#001B94" stroke-width="2.2"/>
-                    <!-- Cute Headphones -->
-                    <rect x="7.5" y="19" width="4" height="9" rx="2" fill="#FF6D01"/>
-                    <rect x="36.5" y="19" width="4" height="9" rx="2" fill="#FF6D01"/>
-                    <!-- Blinking Big Sparkle Eyes -->
+            class="group flex items-center gap-2.5 bg-white hover:bg-sky-50/95 text-[#081B33] font-bold pl-2 pr-4 py-2 rounded-full shadow-xl border border-sky-200/90 hover:border-[#087EBD] hover:scale-[1.03] active:scale-95 transition">
+            <div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-[#e0f2fe] to-[#ffffff] p-0.5 shadow-inner flex items-center justify-center border border-sky-200 skymate-mascot-bob">
+                <!-- Cute Premium Airplane-Inspired AI Mascot SVG (Soft Blue & White, Blinking Eyes) -->
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Soft Sky Halo -->
+                    <circle cx="32" cy="32" r="30" fill="#EFF8FF"/>
+                    <!-- Sleek Little Airplane Wings -->
+                    <path d="M8 35C8 31 13 28 19 29L18 39C12 39 8 38 8 35Z" fill="#087EBD"/>
+                    <path d="M56 35C56 31 51 28 45 29L46 39C52 39 56 38 56 35Z" fill="#087EBD"/>
+                    <!-- Wing Aqua Accents -->
+                    <path d="M10.5 35.5H17" stroke="#32C5D2" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M47 35.5H53.5" stroke="#32C5D2" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Cute Tail Fin Crown -->
+                    <path d="M27 14L32 7L37 14H27Z" fill="#32C5D2"/>
+                    <!-- Rounded Jet Fuselage Head -->
+                    <rect x="16" y="14" width="32" height="34" rx="16" fill="#FFFFFF" stroke="#081B33" stroke-width="2.2"/>
+                    <!-- Cockpit Visor Band -->
+                    <rect x="20" y="21" width="24" height="14" rx="7" fill="#081B33"/>
+                    <!-- Friendly Blinking Eyes -->
                     <g class="ai-cute-eye">
-                        <circle cx="19" cy="22.5" r="2.8" fill="#0B1F3A"/>
-                        <circle cx="29" cy="22.5" r="2.8" fill="#0B1F3A"/>
-                        <circle cx="19.9" cy="21.5" r="1.1" fill="#FFFFFF"/>
-                        <circle cx="29.9" cy="21.5" r="1.1" fill="#FFFFFF"/>
+                        <circle cx="26.5" cy="28" r="2.8" fill="#32C5D2"/>
+                        <circle cx="37.5" cy="28" r="2.8" fill="#32C5D2"/>
+                        <circle cx="27.4" cy="27" r="1.1" fill="#FFFFFF"/>
+                        <circle cx="38.4" cy="27" r="1.1" fill="#FFFFFF"/>
                     </g>
-                    <!-- Rosy Cheeks -->
-                    <ellipse cx="15.2" cy="26" rx="2.2" ry="1.2" fill="#FB7185" opacity="0.65"/>
-                    <ellipse cx="32.8" cy="26" rx="2.2" ry="1.2" fill="#FB7185" opacity="0.65"/>
-                    <!-- Happy Little Smile -->
-                    <path d="M21 27.5C22.2 29.5 25.8 29.5 27 27.5" stroke="#FF6D01" stroke-width="2.2" stroke-linecap="round"/>
-                    <!-- Cute Collar -->
-                    <path d="M18 37.5C20.5 35.5 27.5 35.5 30 37.5" stroke="#001B94" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Soft Friendly Blush & Smile -->
+                    <ellipse cx="22.5" cy="38.5" rx="2.4" ry="1.2" fill="#93C5FD" opacity="0.7"/>
+                    <ellipse cx="41.5" cy="38.5" rx="2.4" ry="1.2" fill="#93C5FD" opacity="0.7"/>
+                    <path d="M27.5 39C29.2 41.4 34.8 41.4 36.5 39" stroke="#087EBD" stroke-width="2.2" stroke-linecap="round"/>
                 </svg>
                 <span class="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border border-white"></span>
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#32C5D2] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-white"></span>
                 </span>
             </div>
             <div class="text-left leading-tight">
-                <span class="block text-xs sm:text-sm font-extrabold">SkyMate AI</span>
-                <span class="block text-[10px] text-amber-200 font-bold">Hi! Need help?</span>
+                <span class="block text-xs sm:text-sm font-extrabold text-[#081B33]">SkyMate AI</span>
+                <span class="block text-[10px] text-[#087EBD] font-semibold">Flight Assistant</span>
             </div>
         </button>
 
-        <div id="skymate-chat-window" class="hidden w-[calc(100vw-32px)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[480px]">
-            <div class="sky-gradient text-white px-4 py-3 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm">
-                        <svg viewBox="0 0 48 48" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="24" cy="24" r="23" fill="#EFF6FF"/>
-                            <rect x="13" y="14" width="22" height="19" rx="9.5" fill="#FFFFFF" stroke="#001B94" stroke-width="2"/>
-                            <circle cx="19.5" cy="22.5" r="2.2" fill="#0B1F3A"/>
-                            <circle cx="28.5" cy="22.5" r="2.2" fill="#0B1F3A"/>
-                            <circle cx="20.2" cy="21.8" r="0.8" fill="#FFFFFF"/>
-                            <circle cx="29.2" cy="21.8" r="0.8" fill="#FFFFFF"/>
-                            <path d="M20.5 27.5C21.8 29.2 26.2 29.2 27.5 27.5" stroke="#001B94" stroke-width="2" stroke-linecap="round"/>
+        <div id="skymate-chat-window" class="hidden w-[calc(100vw-32px)] sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col max-h-[500px]">
+            <!-- Modern Aviation Header -->
+            <div class="bg-gradient-to-r from-[#081B33] to-[#087EBD] text-white px-4 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm skymate-mascot-bob">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="30" fill="#EFF8FF"/>
+                            <path d="M8 35C8 31 13 28 19 29L18 39C12 39 8 38 8 35Z" fill="#087EBD"/>
+                            <path d="M56 35C56 31 51 28 45 29L46 39C52 39 56 38 56 35Z" fill="#087EBD"/>
+                            <path d="M27 14L32 7L37 14H27Z" fill="#32C5D2"/>
+                            <rect x="16" y="14" width="32" height="34" rx="16" fill="#FFFFFF" stroke="#081B33" stroke-width="2.2"/>
+                            <rect x="20" y="21" width="24" height="14" rx="7" fill="#081B33"/>
+                            <g class="ai-cute-eye">
+                                <circle cx="26.5" cy="28" r="2.8" fill="#32C5D2"/>
+                                <circle cx="37.5" cy="28" r="2.8" fill="#32C5D2"/>
+                                <circle cx="27.4" cy="27" r="1.1" fill="#FFFFFF"/>
+                                <circle cx="38.4" cy="27" r="1.1" fill="#FFFFFF"/>
+                            </g>
+                            <path d="M27.5 39C29.2 41.4 34.8 41.4 36.5 39" stroke="#087EBD" stroke-width="2.2" stroke-linecap="round"/>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-extrabold leading-tight">SkyMate AI Concierge</h4>
-                        <p class="text-[11px] text-blue-100">Live Flight &amp; Booking Assistant</p>
+                        <div class="flex items-center gap-1.5">
+                            <h4 class="text-sm font-bold leading-tight">SkyMate AI</h4>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <p class="text-[11px] text-sky-100/90">Your friendly SkyAir travel concierge</p>
                     </div>
                 </div>
-                <button type="button" onclick="toggleSkymateChat()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+                <button type="button" onclick="toggleSkymateChat()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
 
-            <div id="skymate-messages" class="p-3.5 space-y-2.5 overflow-y-auto flex-1 bg-slate-50 text-xs max-h-72">
-                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3 text-slate-800 shadow-2xs">
-                    Namaste! Main <strong>SkyMate AI</strong> hoon. Aap mujhse flight routes, baggage rules, promo codes (<code class="text-[#001b94] font-bold">SKY35</code> / <code class="text-[#001b94] font-bold">FLY40</code>), ya PNR/UTR booking status ke baare mein pooch sakte hain!
+            <!-- Messages Container -->
+            <div id="skymate-messages" class="p-4 space-y-3 overflow-y-auto flex-1 bg-slate-50/80 text-xs max-h-72">
+                <div class="bg-white border border-sky-100 rounded-2xl rounded-tl-sm p-3.5 text-slate-800 shadow-2xs leading-relaxed">
+                    Namaste! Main <strong>SkyMate AI</strong> hoon — SkyAir India ka smart flight assistant. ✈️<br><br>
+                    Aap mujhse <strong>website ke baare me kuch bhi pooch sakte hain</strong> (offers, baggage, refund, GSTIN, My Booking) ya seedha <strong>flight search &amp; ticket book</strong> karwa sakte hain — jaise: <em>"Delhi se Mumbai kal ki flight book karo"</em>!
                 </div>
             </div>
 
-            <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
-                <button type="button" onclick="sendQuickSkymatePrompt('DEL to BOM best flights & promo code?')" class="text-[11px] font-bold bg-blue-50 text-[#001b94] px-2.5 py-1 rounded-full whitespace-nowrap border border-blue-200 hover:bg-blue-100">DEL → BOM Fares</button>
-                <button type="button" onclick="sendQuickSkymatePrompt('Baggage allowance kitna hai?')" class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap border border-slate-200 hover:bg-slate-200">Baggage Rules</button>
-                <button type="button" onclick="sendQuickSkymatePrompt('UTR payment ke baad PNR kab milega?')" class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full whitespace-nowrap border border-emerald-200 hover:bg-emerald-100">PNR &amp; UTR Help</button>
+            <!-- Quick Prompt Chips -->
+            <div class="px-3.5 py-2.5 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
+                <button type="button" onclick="sendQuickSkymatePrompt('Delhi se Mumbai kal ki flight book karo')" class="text-[11px] font-semibold bg-sky-50 text-[#081B33] px-3 py-1.5 rounded-full whitespace-nowrap border border-sky-200 hover:bg-sky-100 transition">✈️ Book DEL → BOM</button>
+                <button type="button" onclick="sendQuickSkymatePrompt('SkyAir website ke offers aur promo codes kya hain?')" class="text-[11px] font-semibold bg-amber-50 text-amber-900 px-3 py-1.5 rounded-full whitespace-nowrap border border-amber-200 hover:bg-amber-100 transition">🏷️ Offers &amp; Codes</button>
+                <button type="button" onclick="sendQuickSkymatePrompt('My Booking aur Refund kaise check karun?')" class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-full whitespace-nowrap border border-emerald-200 hover:bg-emerald-100 transition">🎫 My Booking / Refund</button>
+                <button type="button" onclick="sendQuickSkymatePrompt('Baggage allowance kitna hai?')" class="text-[11px] font-semibold bg-slate-50 text-slate-700 px-3 py-1.5 rounded-full whitespace-nowrap border border-slate-200 hover:bg-slate-100 transition">🧳 Baggage Rules</button>
             </div>
 
-            <form onsubmit="handleSkymateSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
-                <input type="text" id="skymate-input" placeholder="Apna sawaal likhein..." autocomplete="off"
-                    class="w-full bg-slate-50 border border-slate-300 focus:border-[#001b94] rounded-xl px-3 py-2 text-xs font-medium outline-none">
-                <button type="submit" id="skymate-send-btn" class="indigo-dark hover:bg-blue-900 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition">
+            <!-- Input Bar -->
+            <form onsubmit="handleSkymateSubmit(event)" class="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2">
+                <input type="text" id="skymate-input" placeholder="Ask about flights, baggage, PNR..." autocomplete="off"
+                    class="w-full bg-slate-50 border border-slate-300 focus:border-[#087EBD] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs font-medium outline-none transition">
+                <button type="submit" id="skymate-send-btn" class="bg-[#081B33] hover:bg-[#087EBD] active:scale-95 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition shadow-xs">
                     <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>
             </form>
@@ -6642,26 +7074,319 @@
             if (isHidden) setTimeout(() => document.getElementById('skymate-input')?.focus(), 50);
         }
 
-        function appendSkymateBubble(text, sender = 'bot') {
+        function appendSkymateBubble(text, sender = 'bot', actions = []) {
             const box = document.getElementById('skymate-messages');
             if (!box) return;
             const div = document.createElement('div');
             if (sender === 'user') {
-                div.className = 'ml-auto max-w-[82%] indigo-dark text-white rounded-2xl rounded-tr-sm p-3 shadow-2xs whitespace-pre-line';
+                div.className = 'ml-auto max-w-[82%] bg-[#081B33] text-white rounded-2xl rounded-tr-sm p-3 shadow-2xs whitespace-pre-line';
                 div.textContent = text;
             } else {
-                div.className = 'mr-auto max-w-[88%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm p-3 shadow-2xs whitespace-pre-line leading-relaxed';
-                div.textContent = text;
+                div.className = 'mr-auto max-w-[92%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm p-3 shadow-2xs whitespace-pre-line leading-relaxed';
+                const p = document.createElement('div');
+                p.textContent = text;
+                div.appendChild(p);
+                if (Array.isArray(actions) && actions.length > 0) {
+                    const btnWrap = document.createElement('div');
+                    btnWrap.className = 'mt-2.5 flex flex-wrap gap-1.5';
+                    actions.forEach(act => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = act.primary
+                            ? 'bg-[#087EBD] hover:bg-[#066699] text-white font-bold px-3 py-1.5 rounded-lg text-[11px] transition'
+                            : 'bg-slate-100 hover:bg-slate-200 text-[#081B33] border border-slate-200 font-bold px-3 py-1.5 rounded-lg text-[11px] transition';
+                        b.textContent = act.label;
+                        b.onclick = act.onClick;
+                        btnWrap.appendChild(b);
+                    });
+                    div.appendChild(btnWrap);
+                }
             }
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
             return div;
         }
 
+        function setSkymateBubbleContent(bubbleEl, text, actions = []) {
+            if (!bubbleEl) return;
+            bubbleEl.innerHTML = '';
+            const p = document.createElement('div');
+            p.textContent = text;
+            bubbleEl.appendChild(p);
+            if (Array.isArray(actions) && actions.length > 0) {
+                const btnWrap = document.createElement('div');
+                btnWrap.className = 'mt-2.5 flex flex-wrap gap-1.5';
+                actions.forEach(act => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = act.primary
+                        ? 'bg-[#087EBD] hover:bg-[#066699] text-white font-bold px-3 py-1.5 rounded-lg text-[11px] transition'
+                        : 'bg-slate-100 hover:bg-slate-200 text-[#081B33] border border-slate-200 font-bold px-3 py-1.5 rounded-lg text-[11px] transition';
+                    b.textContent = act.label;
+                    b.onclick = act.onClick;
+                    btnWrap.appendChild(b);
+                });
+                bubbleEl.appendChild(btnWrap);
+            }
+            const box = document.getElementById('skymate-messages');
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
         function sendQuickSkymatePrompt(promptText) {
             const input = document.getElementById('skymate-input');
             if (input) input.value = promptText;
             handleSkymateSubmit(new Event('submit'));
+        }
+
+        // ==================== SKYMATE AI: FLIGHT BOOKING & WEBSITE ASSISTANT ENGINE ====================
+        const SKYMATE_CITY_ALIASES = {
+            'delhi': 'DEL', 'new delhi': 'DEL', 'dilli': 'DEL',
+            'mumbai': 'BOM', 'bombay': 'BOM',
+            'bangalore': 'BLR', 'bengaluru': 'BLR', 'blr': 'BLR',
+            'kolkata': 'CCU', 'calcutta': 'CCU',
+            'hyderabad': 'HYD', 'chennai': 'MAA', 'madras': 'MAA',
+            'ahmedabad': 'AMD', 'pune': 'PNQ', 'goa': 'GOI',
+            'jaipur': 'JAI', 'lucknow': 'LKO', 'kochi': 'COK', 'cochin': 'COK',
+            'guwahati': 'GAU', 'patna': 'PAT', 'varanasi': 'VNS', 'banaras': 'VNS',
+            'indore': 'IDR', 'bhopal': 'BHO', 'gwalior': 'GWL', 'jabalpur': 'JLR',
+            'raipur': 'RPR', 'chandigarh': 'IXC', 'amritsar': 'ATQ', 'srinagar': 'SXR',
+            'dehradun': 'DED', 'udaipur': 'UDR', 'jodhpur': 'JDH', 'surat': 'STV',
+            'nagpur': 'NAG', 'ayodhya': 'AYJ', 'dubai': 'DXB', 'abu dhabi': 'AUH',
+            'doha': 'DOH', 'singapore': 'SIN', 'bangkok': 'BKK', 'london': 'LHR'
+        };
+
+        function parseAirportsFromMessage(msg) {
+            const lower = msg.toLowerCase();
+            const matches = [];
+            const seen = new Set();
+
+            // 1. Match explicit 3-letter IATA codes from INDIAN_AIRPORTS
+            const codeRegex = /\b([A-Z]{3})\b/g;
+            let m;
+            while ((m = codeRegex.exec(msg.toUpperCase())) !== null) {
+                const code = m[1];
+                if (!seen.has(code) && INDIAN_AIRPORTS.some(a => a.code === code)) {
+                    matches.push({ code, index: m.index });
+                    seen.add(code);
+                }
+            }
+
+            // 2. Match city names / aliases
+            Object.entries(SKYMATE_CITY_ALIASES).forEach(([alias, code]) => {
+                const idx = lower.indexOf(alias);
+                if (idx !== -1 && !seen.has(code)) {
+                    matches.push({ code, index: idx });
+                    seen.add(code);
+                }
+            });
+
+            // 3. Fallback scan INDIAN_AIRPORTS city names
+            INDIAN_AIRPORTS.forEach(a => {
+                const cityLow = a.city.toLowerCase().split('(')[0].trim();
+                const idx = lower.indexOf(cityLow);
+                if (cityLow.length >= 3 && idx !== -1 && !seen.has(a.code)) {
+                    matches.push({ code: a.code, index: idx });
+                    seen.add(a.code);
+                }
+            });
+
+            matches.sort((a, b) => a.index - b.index);
+            return matches.map(x => x.code);
+        }
+
+        function parseDateFromMessage(msg) {
+            const lower = msg.toLowerCase();
+            if (/\b(today|aaj)\b/.test(lower)) return getFutureDateIso(0);
+            if (/\b(tomorrow|kal)\b/.test(lower)) return getFutureDateIso(1);
+            if (/\b(parso|day after tomorrow)\b/.test(lower)) return getFutureDateIso(2);
+
+            // DD/MM/YYYY or DD-MM-YYYY
+            const dmy = /\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/.exec(msg);
+            if (dmy) {
+                return `${dmy[3]}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+            }
+
+            // DD Mon (e.g. 15 Dec or 20 January)
+            const months = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+            const dmText = /\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.exec(msg);
+            if (dmText) {
+                const day = String(dmText[1]).padStart(2, '0');
+                const monNum = months[dmText[2].toLowerCase().slice(0, 3)];
+                const now = new Date();
+                let year = now.getFullYear();
+                const candidate = new Date(year, monNum - 1, Number(day));
+                if (candidate < new Date(now.getFullYear(), now.getMonth(), now.getDate())) year += 1;
+                return `${year}-${String(monNum).padStart(2, '0')}-${day}`;
+            }
+            return null;
+        }
+
+        function skymateSelectFlightAndOpenWizard(flightId) {
+            selectFlightForBooking(flightId);
+            const win = document.getElementById('skymate-chat-window');
+            if (win && window.innerWidth < 768) toggleSkymateChat();
+            showToast('SkyMate AI ne aapki flight select kar di hai! Ab apni details fill karein.', 'info');
+        }
+
+        async function tryHandleSkymateLocalAction(userMsg, typingBubble) {
+            const lower = userMsg.toLowerCase();
+
+            // ACTION 1: User wants to select a flight from already loaded results
+            if (currentFlights.length > 0 && /(cheapest|sasta|sasti|first|1st|pehli|select|book this|book karo)/i.test(lower) && parseAirportsFromMessage(userMsg).length < 2) {
+                const sorted = sortAndFilterList(currentFlights);
+                const chosen = sorted[0];
+                if (chosen) {
+                    const disc = Math.round(chosen.totalPerAdult * ((100 - adminSettings.discountPercent) / 100));
+                    skymateSelectFlightAndOpenWizard(chosen.id);
+                    setSkymateBubbleContent(
+                        typingBubble,
+                        `Maine sabse sasti flight select kar di hai:
+✈️ ${chosen.airline} ${chosen.flightNumber}
+📍 ${chosen.originCode} (${chosen.departureTime}) → ${chosen.destCode} (${chosen.arrivalTime})
+💰 Est. Fare: ₹${disc.toLocaleString('en-IN')} (${adminSettings.promoCode} ke saath)
+
+Ab aap Step 1 par Fare Flexibility choose karke Continue par click karein!`,
+                        [{ label: 'Continue to Passenger Details →', primary: true, onClick: () => { if (currentWizardStep === 1) handleWizardNext(); } }]
+                    );
+                    return true;
+                }
+            }
+
+            // ACTION 2: User wants to search / book a flight with origin & destination
+            const airports = parseAirportsFromMessage(userMsg);
+            const isFlightIntent = airports.length >= 2 && (/(flight|ticket|book|fare|price|search|jana|jaana|chahiye|dikhao|batao|to|se|->|→)/i.test(lower) || airports.length === 2);
+            if (isFlightIntent && airports[0] !== airports[1]) {
+                const origin = airports[0];
+                const dest = airports[1];
+                const parsedDate = parseDateFromMessage(userMsg) || currentSearchParams.date || getFutureDateIso(2);
+                const isRoundTrip = /(round\s*trip|return|wapsi)/i.test(lower);
+
+                const adultMatch = /(\d+)\s*(adult|adults|log|pax|passenger|traveller)/i.exec(userMsg);
+                const childMatch = /(\d+)\s*(child|children|bacha|bachche)/i.exec(userMsg);
+                const seniorMatch = /(\d+)\s*(senior|seniors)/i.exec(userMsg);
+
+                setTripType(isRoundTrip ? 'ROUND_TRIP' : 'ONE_WAY');
+                setSelectedAirport('origin', origin);
+                setSelectedAirport('destination', dest);
+                document.getElementById('departure-date').value = parsedDate;
+                syncMinReturnDate();
+
+                if (adultMatch) currentSearchParams.adults = Math.max(1, Math.min(9, parseInt(adultMatch[1], 10)));
+                if (childMatch) currentSearchParams.children = Math.max(0, Math.min(5, parseInt(childMatch[1], 10)));
+                if (seniorMatch) currentSearchParams.seniors = Math.max(0, Math.min(5, parseInt(seniorMatch[1], 10)));
+                updateTravellersSummaryUI();
+
+                currentSearchParams.origin = origin;
+                currentSearchParams.destination = dest;
+                currentSearchParams.date = parsedDate;
+                currentSearchParams.tripType = isRoundTrip ? 'ROUND_TRIP' : 'ONE_WAY';
+
+                setSkymateBubbleContent(typingBubble, `✈️ ${origin} → ${dest} (${formatIsoToDdMmYyyy(parsedDate)}) ke liye live flights search kar raha hoon...`);
+                selectedFlight = null;
+                selectedReturnFlight = null;
+                activeLegTab = 'ONWARD';
+                openResultsPageView();
+                await performFlightSearch();
+
+                if (currentFlights.length > 0) {
+                    const topFlights = sortAndFilterList(currentFlights).slice(0, 3);
+                    const mult = (100 - adminSettings.discountPercent) / 100;
+                    const lines = topFlights.map((f, idx) =>
+                        `${idx + 1}. ${f.airline} ${f.flightNumber} • ${f.departureTime}→${f.arrivalTime} (${f.stops}) • ₹${Math.round(f.totalPerAdult * mult).toLocaleString('en-IN')}`
+                    ).join('\n');
+
+                    const actions = topFlights.map((f, idx) => ({
+                        label: `Book #${idx + 1} (${f.flightNumber})`,
+                        primary: idx === 0,
+                        onClick: () => skymateSelectFlightAndOpenWizard(f.id)
+                    }));
+
+                    setSkymateBubbleContent(
+                        typingBubble,
+                        `✅ ${origin} → ${dest} (${formatIsoToDdMmYyyy(parsedDate)}) par ${currentFlights.length} live flights mil gayi hain! Top options:
+
+${lines}
+
+Kisi bhi flight par tap karein — main booking start kar dunga:`,
+                        actions
+                    );
+                } else {
+                    setSkymateBubbleContent(typingBubble, `Is date (${formatIsoToDdMmYyyy(parsedDate)}) par ${origin} → ${dest} ke liye abhi koi flight available nahi mili. Kripya koi doosri date try karein.`);
+                }
+                return true;
+            }
+
+            // ACTION 3: Website-specific navigation & FAQs (My Booking, Refund, My Profile, Offers, GSTIN, Baggage, Payment/PNR, About SkyAir)
+            if (/(my booking|meri booking|pnr status|ticket dekhna|pending booking|upcoming booking)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `Aap apni sabhi Pending, Upcoming aur Completed bookings "My Booking" section me dekh sakte hain (verified account login ke saath). Niche button par click karein:`,
+                    [{ label: '🎫 Open My Booking', primary: true, onClick: () => { toggleSkymateChat(); openMyBookingsModal(); } }]
+                );
+                return true;
+            }
+            if (/(refund|cancel|cancellation|paisa wapas)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `SkyAir India par approved refunds 3 se 5 working days me original UPI account me credit hote hain. Apna active Refund Case Number aur status check karne ke liye niche click karein:`,
+                    [
+                        { label: '↩️ Check Refund Status', primary: true, onClick: () => { toggleSkymateChat(); openRefundModal(); } },
+                        { label: '📄 Refund Policy', primary: false, onClick: () => openPolicyModal('refund') }
+                    ]
+                );
+                return true;
+            }
+            if (/(login|sign in|signup|create account|my profile|account bana)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `Aap "My Profile" me jaakar apna naya account bana sakte hain ya login kar sakte hain (Remember Me ke saath safe persistent login available hai):`,
+                    [{ label: '👤 Open My Profile', primary: true, onClick: () => { toggleSkymateChat(); openMyProfileModal(); } }]
+                );
+                return true;
+            }
+            if (/(promo|coupon|offer|discount|code|upi)/i.test(lower) && !/(utr|pnr)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `🏷️ SkyAir India Verified Offers:
+• ${adminSettings.promoCode}: Flat ${adminSettings.discountPercent}% OFF
+• SKY35: Flat 35% OFF
+• FLY40: Flat 40% OFF
+• Zero Convenience Fee on UPI (PhonePe, Paytm, GPay & UPI QR)!
+• Children (2-11 yrs): 25% OFF • Senior Citizens (60+): 10% OFF.`
+                );
+                return true;
+            }
+            if (/(baggage|luggage|bag|kg|cabin|check-in)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `🧳 SkyAir India Domestic Baggage Allowance:
+• Cabin Bag: 7 kg (1 hand bag)
+• Check-in Bag: 15 kg included free
+• Extra Baggage Pre-book: +5 kg (₹950/pax) ya +10 kg (₹1,750/pax) booking ke Step 1 par add kar sakte hain.`
+                );
+                return true;
+            }
+            if (/(gst|gstin|company|about skyair|website ke bare|skyair kya hai|genuine|real|trust|dgca|iata)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `✈️ SkyAir India (flyskyair.shop) ek IATA & DGCA Compliant online flight booking portal hai.
+• GSTIN: 29AABCS3895B1Z8
+• Airlines: IndiGo, Air India, Akasa Air, SpiceJet, Air India Express & international partners
+• Features: Live GDS fares, Zero UPI convenience fee, instant QR & PDF417 E-Ticket, aur 24/7 WhatsApp support (support@flyskyair.shop).`,
+                    [{ label: '💬 24x7 WhatsApp Help', primary: false, onClick: () => openHelpModal() }]
+                );
+                return true;
+            }
+            if (/(utr|payment ke baad|pnr kab)/i.test(lower)) {
+                setSkymateBubbleContent(
+                    typingBubble,
+                    `💳 UPI payment karne ke baad apna 12-digit UTR number submit karein. Bank verification complete hote hi aapka confirmed E-Ticket (PNR + QR + PDF download) screen par automatically show ho jayega aur My Booking me save rahega.`,
+                    [{ label: '💬 WhatsApp Support', primary: false, onClick: () => openHelpModal() }]
+                );
+                return true;
+            }
+
+            return false;
         }
 
         async function handleSkymateSubmit(e) {
@@ -6676,9 +7401,16 @@
             const typingBubble = appendSkymateBubble('SkyMate soch raha hai...', 'bot');
             if (sendBtn) sendBtn.disabled = true;
 
-            const routeContext = `${currentSearchParams?.origin || 'DEL'} -> ${currentSearchParams?.destination || 'CCU'} on ${currentSearchParams?.date || ''} (${formatTravellersBadgeText()})`;
-
             try {
+                // First check if this is a direct booking/search action or instant website FAQ
+                const handledLocally = await tryHandleSkymateLocalAction(userMsg, typingBubble);
+                if (handledLocally) {
+                    skymateHistory.push({ role: 'user', text: userMsg }, { role: 'model', text: typingBubble.textContent });
+                    return;
+                }
+
+                const routeContext = `${currentSearchParams?.origin || 'DEL'} -> ${currentSearchParams?.destination || 'CCU'} on ${formatIsoToDdMmYyyy(currentSearchParams?.date || '')} (${formatTravellersBadgeText()})`;
+
                 const res = await fetch(`${WORKER_API_URL}/skymate-chat`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -6688,16 +7420,30 @@
                         context: {
                             activeRoute: routeContext,
                             promoCode: adminSettings?.promoCode || 'SKY35',
-                            discountPercent: adminSettings?.discountPercent || 35
+                            discountPercent: adminSettings?.discountPercent || 35,
+                            websiteKnowledge: {
+                                brand: 'SkyAir India (flyskyair.shop)',
+                                gstin: '29AABCS3895B1Z8',
+                                compliance: 'IATA & DGCA Compliant Partner',
+                                supportEmail: 'support@flyskyair.shop',
+                                offers: `${adminSettings?.promoCode || 'SKYAIR35'} (${adminSettings?.discountPercent || 35}% OFF), SKY35 (35% OFF), FLY40 (40% OFF), Zero UPI Convenience Fee`,
+                                baggage: '7kg Cabin + 15kg Check-in included',
+                                seats: 'Middle/Aisle Free, Window ₹200',
+                                features: 'My Booking (Pending/Upcoming/Completed), Refund Status, My Profile, Live GDS Flight Search'
+                            }
                         }
                     })
                 });
                 const data = await res.json();
-                const reply = data?.reply || 'Maaf kijiye, abhi jawab generate nahi ho paya. Kripya thodi der baad try karein.';
-                typingBubble.textContent = reply;
+                const reply = data?.reply || 'Main SkyAir India ke flights, offers, baggage, My Booking aur Refund me aapki madad kar sakta hoon. Jaise likhein: "Delhi se Mumbai kal ki flight book karo".';
+                setSkymateBubbleContent(typingBubble, reply);
                 skymateHistory.push({ role: 'user', text: userMsg }, { role: 'model', text: reply });
             } catch (_) {
-                typingBubble.textContent = 'Network issue ke kaaran SkyMate AI connect nahi ho paya. Aap upar "Help" button se seedha WhatsApp par jud sakte hain.';
+                setSkymateBubbleContent(
+                    typingBubble,
+                    'Abhi server se connect nahi ho paya, lekin main aapki flight search & booking yahin se start kar sakta hoon! Bas likhein: "Delhi se Mumbai kal ki flight book karo" ya niche Help par click karein.',
+                    [{ label: '💬 WhatsApp Help', primary: true, onClick: () => openHelpModal() }]
+                );
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
             }
