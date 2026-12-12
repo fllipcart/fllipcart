@@ -3852,7 +3852,7 @@ while (stack.children.length > 4) {
 stack.firstElementChild.remove();
 }
 setTimeout(dismiss, durationMs);
-}</script> <nav id="skyair-bottom-nav" class="no-print" aria-label="Primary Bottom Navigation"><div class="max-w-xl mx-auto grid grid-cols-4 gap-1.5"><button type="button" id="bnav-my-booking" onclick="openMyBookingsModal()" class="bottom-nav-item"><i class="fa-solid fa-ticket"></i><span>My Booking</span></button><button type="button" id="bnav-refund" onclick="openRefundModal()" class="bottom-nav-item"><i class="fa-solid fa-rotate-left"></i><span>Refund</span></button><button type="button" id="bnav-help" onclick="openHelpModal()" class="bottom-nav-item"><i class="fa-brands fa-whatsapp text-emerald-600"></i><span>Help</span></button><button type="button" id="bnav-my-profile" onclick="openMyProfileModal()" class="bottom-nav-item"><i class="fa-solid fa-circle-user"></i><span id="bnav-profile-label">My Profile</span></button></div></nav><div id="skymate-ai-widget" class="fixed bottom-24 right-4 z-40 no-print"><button id="skymate-toggle-btn" type="button" onclick="toggleSkymateChat()" title="Chat with SkyMate AI" class="group flex items-center gap-2.5 bg-white hover:bg-sky-50/95 text-[#081B33] font-bold pl-2 pr-4 py-2 rounded-full shadow-xl border border-sky-200/90 hover:border-[#087EBD] hover:scale-[1.03] active:scale-95 transition"><div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-[#e0f2fe] to-[#ffffff] p-0.5 shadow-inner flex items-center justify-center border border-sky-200 skymate-mascot-bob"><svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#EFF8FF"/><path d="M8 35C8 31 13 28 19 29L18 39C12 39 8 38 8 35Z" fill="#087EBD"/><path d="M56 35C56 31 51 28 45 29L46 39C52 39 56 38 56 35Z" fill="#087EBD"/><path d="M10.5 35.5H17" stroke="#32C5D2" stroke-width="2" stroke-linecap="round"/><path d="M47 35.5H53.5" stroke="#32C5D2" stroke-width="2" stroke-linecap="round"/><path d="M27 14L32 7L37 14H27Z" fill="#32C5D2"/><rect x="16" y="14" width="32" height="34" rx="16" fill="#FFFFFF" stroke="#081B33" stroke-width="2.2"/><rect x="20" y="21" width="24" height="14" rx="7" fill="#081B33"/><g class="ai-cute-eye"><circle cx="26.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="37.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="27.4" cy="27" r="1.1" fill="#FFFFFF"/><circle cx="38.4" cy="27" r="1.1" fill="#FFFFFF"/></g><ellipse cx="22.5" cy="38.5" rx="2.4" ry="1.2" fill="#93C5FD" opacity="0.7"/><ellipse cx="41.5" cy="38.5" rx="2.4" ry="1.2" fill="#93C5FD" opacity="0.7"/><path d="M27.5 39C29.2 41.4 34.8 41.4 36.5 39" stroke="#087EBD" stroke-width="2.2" stroke-linecap="round"/></svg><span class="absolute -top-0.5 -right-0.5 flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#32C5D2] opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-white"></span></span></div><div class="text-left leading-tight"><span class="block text-xs sm:text-sm font-extrabold text-[#081B33]">SkyMate AI</span><span class="block text-[10px] text-[#087EBD] font-semibold">Flight Assistant</span></div></button><div id="skymate-chat-window" class="hidden w-[calc(100vw-20px)] sm:w-[460px] md:w-[520px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col h-[76vh] max-h-[680px] transition-all duration-200"><div class="bg-gradient-to-r from-[#081B33] to-[#087EBD] text-white px-4 py-3.5 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm skymate-mascot-bob"><svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#EFF8FF"/><path d="M8 35C8 31 13 28 19 29L18 39C12 39 8 38 8 35Z" fill="#087EBD"/><path d="M56 35C56 31 51 28 45 29L46 39C52 39 56 38 56 35Z" fill="#087EBD"/><path d="M27 14L32 7L37 14H27Z" fill="#32C5D2"/><rect x="16" y="14" width="32" height="34" rx="16" fill="#FFFFFF" stroke="#081B33" stroke-width="2.2"/><rect x="20" y="21" width="24" height="14" rx="7" fill="#081B33"/><g class="ai-cute-eye"><circle cx="26.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="37.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="27.4" cy="27" r="1.1" fill="#FFFFFF"/><circle cx="38.4" cy="27" r="1.1" fill="#FFFFFF"/></g><path d="M27.5 39C29.2 41.4 34.8 41.4 36.5 39" stroke="#087EBD" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="flex items-center gap-1.5"><h4 class="text-sm font-bold leading-tight">SkyMate AI</h4><span class="w-2 h-2 rounded-full bg-emerald-400"></span></div><p class="text-[11px] text-sky-100/90">Your friendly SkyAir travel concierge</p></div></div><button type="button" onclick="toggleSkymateChat()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button></div><div id="skymate-messages" class="p-4 space-y-3 overflow-y-auto flex-1 bg-slate-50/80 text-xs max-h-72"><div class="bg-white border border-sky-100 rounded-2xl rounded-tl-sm p-3.5 text-slate-800 shadow-2xs leading-relaxed"> Namaste! Main <strong>SkyMate AI</strong> hoon — SkyAir India ka smart flight assistant. ✈️<br><br> Aap mujhse <strong>website ke baare me kuch bhi pooch sakte hain</strong> (offers, baggage, refund, GSTIN, My Booking) ya seedha <strong>flight search &amp; ticket book</strong> karwa sakte hain — jaise: <em>"Delhi se Mumbai kal ki flight book karo"</em>! </div></div><div class="px-3.5 py-2.5 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto"><button type="button" onclick="sendQuickSkymatePrompt('Book a flight from Delhi to Mumbai tomorrow')" class="text-[11px] font-semibold bg-sky-50 text-[#081B33] px-3 py-1.5 rounded-full whitespace-nowrap border border-sky-200 hover:bg-sky-100 transition">✈️ Book DEL → BOM</button><button type="button" onclick="sendQuickSkymatePrompt('SkyAir website ke offers aur promo codes kya hain?')" class="text-[11px] font-semibold bg-amber-50 text-amber-900 px-3 py-1.5 rounded-full whitespace-nowrap border border-amber-200 hover:bg-amber-100 transition">🏷️ Offers &amp; Codes</button><button type="button" onclick="sendQuickSkymatePrompt('My Booking aur Refund kaise check karun?')" class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-full whitespace-nowrap border border-emerald-200 hover:bg-emerald-100 transition">🎫 My Booking / Refund</button><button type="button" onclick="sendQuickSkymatePrompt('Baggage allowance kitna hai?')" class="text-[11px] font-semibold bg-slate-50 text-slate-700 px-3 py-1.5 rounded-full whitespace-nowrap border border-slate-200 hover:bg-slate-100 transition">🧳 Baggage Rules</button></div><form onsubmit="handleSkymateSubmit(event)" class="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2"><input type="text" id="skymate-input" placeholder="Ask about flights, baggage, PNR..." autocomplete="off" class="w-full bg-slate-50 border border-slate-300 focus:border-[#087EBD] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs font-medium outline-none transition"><button type="submit" id="skymate-send-btn" class="bg-[#081B33] hover:bg-[#087EBD] active:scale-95 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition shadow-xs"><i class="fa-solid fa-paper-plane text-xs"></i></button></form></div></div> <script>let skymateHistory = [];
+}</script> <nav id="skyair-bottom-nav" class="no-print" aria-label="Primary Bottom Navigation"><div class="max-w-xl mx-auto grid grid-cols-4 gap-1.5"><button type="button" id="bnav-my-booking" onclick="openMyBookingsModal()" class="bottom-nav-item"><i class="fa-solid fa-ticket"></i><span>My Booking</span></button><button type="button" id="bnav-refund" onclick="openRefundModal()" class="bottom-nav-item"><i class="fa-solid fa-rotate-left"></i><span>Refund</span></button><button type="button" id="bnav-help" onclick="openHelpModal()" class="bottom-nav-item"><i class="fa-brands fa-whatsapp text-emerald-600"></i><span>Help</span></button><button type="button" id="bnav-my-profile" onclick="openMyProfileModal()" class="bottom-nav-item"><i class="fa-solid fa-circle-user"></i><span id="bnav-profile-label">My Profile</span></button></div></nav><div id="skymate-ai-widget" class="fixed bottom-24 right-4 z-40 no-print"><button id="skymate-toggle-btn" type="button" onclick="toggleSkymateChat()" title="Chat with SkyMate AI" class="group flex items-center gap-2.5 bg-white hover:bg-sky-50/95 text-[#081B33] font-bold pl-2 pr-4 py-2 rounded-full shadow-xl border border-sky-200/90 hover:border-[#087EBD] hover:scale-[1.03] active:scale-95 transition"><div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-[#e0f2fe] to-[#ffffff] p-0.5 shadow-inner flex items-center justify-center border border-sky-200 skymate-mascot-bob"><svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#EFF8FF"/><path d="M8 35C8 31 13 28 19 29L18 39C12 39 8 38 8 35Z" fill="#087EBD"/><path d="M56 35C56 31 51 28 45 29L46 39C52 39 56 38 56 35Z" fill="#087EBD"/><path d="M10.5 35.5H17" stroke="#32C5D2" stroke-width="2" stroke-linecap="round"/><path d="M47 35.5H53.5" stroke="#32C5D2" stroke-width="2" stroke-linecap="round"/><path d="M27 14L32 7L37 14H27Z" fill="#32C5D2"/><rect x="16" y="14" width="32" height="34" rx="16" fill="#FFFFFF" stroke="#081B33" stroke-width="2.2"/><rect x="20" y="21" width="24" height="14" rx="7" fill="#081B33"/><g class="ai-cute-eye"><circle cx="26.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="37.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="27.4" cy="27" r="1.1" fill="#FFFFFF"/><circle cx="38.4" cy="27" r="1.1" fill="#FFFFFF"/></g><ellipse cx="22.5" cy="38.5" rx="2.4" ry="1.2" fill="#93C5FD" opacity="0.7"/><ellipse cx="41.5" cy="38.5" rx="2.4" ry="1.2" fill="#93C5FD" opacity="0.7"/><path d="M27.5 39C29.2 41.4 34.8 41.4 36.5 39" stroke="#087EBD" stroke-width="2.2" stroke-linecap="round"/></svg><span class="absolute -top-0.5 -right-0.5 flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#32C5D2] opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-white"></span></span></div><div class="text-left leading-tight"><span class="block text-xs sm:text-sm font-extrabold text-[#081B33]">SkyMate AI</span><span class="block text-[10px] text-[#087EBD] font-semibold">Flight Assistant</span></div></button><div id="skymate-chat-window" class="hidden w-[calc(100vw-16px)] sm:w-[490px] md:w-[550px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col h-[84vh] max-h-[750px] transition-all duration-200"><div class="bg-gradient-to-r from-[#081B33] to-[#087EBD] text-white px-4 py-3.5 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-white p-0.5 flex items-center justify-center shadow-sm skymate-mascot-bob"><svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#EFF8FF"/><path d="M8 35C8 31 13 28 19 29L18 39C12 39 8 38 8 35Z" fill="#087EBD"/><path d="M56 35C56 31 51 28 45 29L46 39C52 39 56 38 56 35Z" fill="#087EBD"/><path d="M27 14L32 7L37 14H27Z" fill="#32C5D2"/><rect x="16" y="14" width="32" height="34" rx="16" fill="#FFFFFF" stroke="#081B33" stroke-width="2.2"/><rect x="20" y="21" width="24" height="14" rx="7" fill="#081B33"/><g class="ai-cute-eye"><circle cx="26.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="37.5" cy="28" r="2.8" fill="#32C5D2"/><circle cx="27.4" cy="27" r="1.1" fill="#FFFFFF"/><circle cx="38.4" cy="27" r="1.1" fill="#FFFFFF"/></g><path d="M27.5 39C29.2 41.4 34.8 41.4 36.5 39" stroke="#087EBD" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="flex items-center gap-1.5"><h4 class="text-sm font-bold leading-tight">SkyMate AI</h4><span class="w-2 h-2 rounded-full bg-emerald-400"></span></div><p class="text-[11px] text-sky-100/90">Your friendly SkyAir travel concierge</p></div></div><div class="flex items-center gap-1.5"><button type="button" id="skymate-expand-btn" onclick="toggleSkymateExpand()" title="Expand / Fullscreen AI" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"><i id="skymate-expand-icon" class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i></button><button type="button" onclick="toggleSkymateChat()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark text-xs"></i></button></div></div><div id="skymate-messages" class="p-4 space-y-3 overflow-y-auto flex-1 bg-slate-50/80 text-xs"><div class="bg-white border border-sky-100 rounded-2xl rounded-tl-sm p-3.5 text-slate-800 shadow-2xs leading-relaxed"> Namaste! Main <strong>SkyMate AI</strong> hoon — SkyAir India ka smart flight assistant. ✈️<br><br> Aap mujhse <strong>website ke baare me kuch bhi pooch sakte hain</strong> (offers, baggage, refund, GSTIN, My Booking) ya seedha <strong>flight search &amp; ticket book</strong> karwa sakte hain — jaise: <em>"Delhi se Mumbai kal ki flight book karo"</em>! </div></div><div class="px-3.5 py-2.5 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto"><button type="button" onclick="sendQuickSkymatePrompt('Book a flight from Delhi to Mumbai tomorrow')" class="text-[11px] font-semibold bg-sky-50 text-[#081B33] px-3 py-1.5 rounded-full whitespace-nowrap border border-sky-200 hover:bg-sky-100 transition">✈️ Book DEL → BOM</button><button type="button" onclick="sendQuickSkymatePrompt('SkyAir website ke offers aur promo codes kya hain?')" class="text-[11px] font-semibold bg-amber-50 text-amber-900 px-3 py-1.5 rounded-full whitespace-nowrap border border-amber-200 hover:bg-amber-100 transition">🏷️ Offers &amp; Codes</button><button type="button" onclick="sendQuickSkymatePrompt('My Booking aur Refund kaise check karun?')" class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-full whitespace-nowrap border border-emerald-200 hover:bg-emerald-100 transition">🎫 My Booking / Refund</button><button type="button" onclick="sendQuickSkymatePrompt('Baggage allowance kitna hai?')" class="text-[11px] font-semibold bg-slate-50 text-slate-700 px-3 py-1.5 rounded-full whitespace-nowrap border border-slate-200 hover:bg-slate-100 transition">🧳 Baggage Rules</button></div><form onsubmit="handleSkymateSubmit(event)" class="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2"><input type="text" id="skymate-input" placeholder="Ask about flights, baggage, PNR..." autocomplete="off" class="w-full bg-slate-50 border border-slate-300 focus:border-[#087EBD] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs font-medium outline-none transition"><button type="submit" id="skymate-send-btn" class="bg-[#081B33] hover:bg-[#087EBD] active:scale-95 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition shadow-xs"><i class="fa-solid fa-paper-plane text-xs"></i></button></form></div></div> <script>let skymateHistory = [];
 function toggleSkymateChat() {
 const win = document.getElementById('skymate-chat-window');
 const btn = document.getElementById('skymate-toggle-btn');
@@ -3993,9 +3993,7 @@ return null;
 }
 function skymateSelectFlightAndOpenWizard(flightId) {
 selectFlightForBooking(flightId);
-const win = document.getElementById('skymate-chat-window');
-if (win && window.innerWidth < 768) toggleSkymateChat();
-showToast('SkyMate AI ne aapki flight select kar di hai! Ab apni details fill karein.', 'info');
+showToast('SkyMate AI selected your flight! Continue inside AI chat to reach Payment.', 'info');
 }
 async function tryHandleSkymateLocalAction(userMsg, typingBubble) {
 const lower = userMsg.toLowerCase();
@@ -5829,14 +5827,40 @@ syncSignupAndScratchBonusUI();
 return res;
 };
 }
-});</script> <script>const skymateFlow = {
+});</script> <script>let skymateIsExpanded = false;
+function toggleSkymateExpand() {
+const widget = document.getElementById('skymate-ai-widget');
+const win = document.getElementById('skymate-chat-window');
+const icon = document.getElementById('skymate-expand-icon');
+if (!widget || !win) return;
+skymateIsExpanded = !skymateIsExpanded;
+if (skymateIsExpanded) {
+widget.classList.remove('bottom-24', 'right-4');
+widget.classList.add('inset-2', 'sm:inset-6', 'flex', 'items-center', 'justify-center', 'z-50');
+win.style.width = '100%';
+win.style.maxWidth = '720px';
+win.style.height = '92vh';
+win.style.maxHeight = '92vh';
+if (icon) icon.className = 'fa-solid fa-down-left-and-up-right-to-center text-xs';
+} else {
+widget.classList.remove('inset-2', 'sm:inset-6', 'flex', 'items-center', 'justify-center', 'z-50');
+widget.classList.add('bottom-24', 'right-4');
+win.style.width = '';
+win.style.maxWidth = '';
+win.style.height = '';
+win.style.maxHeight = '';
+if (icon) icon.className = 'fa-solid fa-up-right-and-down-left-from-center text-xs';
+}
+}
+const skymateFlow = {
 active: false,
 stage: null, // 'SELECT_FLIGHT' | 'SELECT_TIER' | 'ASK_NAME' | 'ASK_GENDER' | 'ASK_PHONE' | 'ASK_EMAIL' | 'SELECT_SEAT' | 'READY_TO_PAY'
 flights: [],
 chosenFlight: null,
 tier: 'saver',
 fullName: '',
-gender: 'Mr',
+gender: 'Male',
+title: 'Mr',
 phone: '',
 email: '',
 seatPref: 'AUTO'
@@ -5848,19 +5872,26 @@ skymateFlow.flights = [];
 skymateFlow.chosenFlight = null;
 skymateFlow.tier = 'saver';
 skymateFlow.fullName = '';
-skymateFlow.gender = 'Mr';
+skymateFlow.gender = 'Male';
+skymateFlow.title = 'Mr';
 skymateFlow.phone = '';
 skymateFlow.email = '';
 skymateFlow.seatPref = 'AUTO';
+}
+function scrollSkymateToBottom() {
+const box = document.getElementById('skymate-messages');
+if (box) {
+requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+}
 }
 function appendSkymateRichCard(htmlContent) {
 const box = document.getElementById('skymate-messages');
 if (!box) return;
 const wrap = document.createElement('div');
-wrap.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3.5 text-xs text-slate-800 shadow-xs space-y-2.5 max-w-[96%]';
+wrap.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3.5 text-xs text-slate-800 shadow-xs space-y-2.5 max-w-[98%]';
 wrap.innerHTML = htmlContent;
 box.appendChild(wrap);
-box.scrollTop = box.scrollHeight;
+scrollSkymateToBottom();
 return wrap;
 }
 function showSkymateFlightOptions(flightsList, origin, dest, dateIso) {
@@ -5880,14 +5911,14 @@ return `
 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-[#087EBD] transition">
 <div class="min-w-0">
 <p class="font-extrabold text-[#081B33] text-xs truncate">${idx + 1}. ${flt.airline} <span class="text-slate-500 font-semibold">(${flt.flightNumber || ''})</span></p>
-<p class="text-[11px] text-slate-600 font-semibold mt-0.5">${flt.departureTime || '--'} → ${flt.arrivalTime || '--'} • ${flt.duration || 'Non-stop'}</p>
+<p class="text-[11px] text-slate-600 font-semibold mt-0.5">${flt.departureTime || '--'} → ${flt.arrivalTime || '--'} • ${flt.durationText || flt.duration || 'Non-stop'}</p>
 </div>
 <div class="text-right shrink-0 flex items-center gap-2">
 <div>
 <p class="font-black text-[#087EBD] text-xs">₹${estFare.toLocaleString('en-IN')}</p>
 <p class="text-[9px] text-emerald-700 font-bold">with ${adminSettings?.promoCode || 'SKY35'}</p>
 </div>
-<button type="button" onclick="skymateChooseFlightByIndex(${idx})" class="bg-[#081B33] hover:bg-[#087EBD] text-white font-extrabold px-2.5 py-1.5 rounded-lg text-[11px] transition">
+<button type="button" onclick="skymateChooseFlightByIndex(${idx})" class="bg-[#081B33] hover:bg-[#087EBD] text-white font-extrabold px-3 py-1.5 rounded-lg text-[11px] transition">
 Select
 </button>
 </div>
@@ -5899,22 +5930,27 @@ appendSkymateRichCard(`
 <p class="font-extrabold text-[#081B33] text-xs">✈️ ${topFlights.length} Live Flights: ${origin} → ${dest}</p>
 <span class="text-[10px] font-bold bg-sky-100 text-[#087EBD] px-2 py-0.5 rounded-full">${formatIsoToDdMmYyyy(dateIso)}</span>
 </div>
-<p class="text-[11px] text-slate-500">Tap <strong>Select</strong> on any flight below (or type 1–${topFlights.length}) and I will book it for you step-by-step up to the Payment page:</p>
-<div class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">${rowsHtml}</div>
+<p class="text-[11px] text-slate-500">Tap <strong>Select</strong> on any flight below (or type 1–${topFlights.length}) and I will complete the booking step-by-step right up to the Payment page:</p>
+<div class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5">${rowsHtml}</div>
 `);
 }
 function skymateChooseFlightByIndex(idx) {
 const flt = skymateFlow.flights[idx];
 if (!flt) return;
+skymateFlow.active = true;
 skymateFlow.chosenFlight = flt;
 skymateFlow.stage = 'SELECT_TIER';
-if (typeof skymateSelectFlightAndOpenWizard === 'function') {
-skymateSelectFlightAndOpenWizard(flt.id);
+currentSearchParams.tripType = 'ONE_WAY';
+if (typeof selectFlightForBooking === 'function') {
+selectFlightForBooking(flt.id);
 }
 appendSkymateBubble(`Selected: ${flt.airline} ${flt.flightNumber} (${flt.departureTime} → ${flt.arrivalTime})`, 'user');
 appendSkymateRichCard(`
-<p class="font-extrabold text-[#081B33]">Step 1/5: Choose Fare Flexibility Tier</p>
-<p class="text-[11px] text-slate-600">Select your preferred fare option for <strong>${flt.originCode} → ${flt.destCode}</strong>:</p>
+<div class="flex items-center justify-between">
+<p class="font-extrabold text-[#081B33]">Step 1/5: Choose Fare Flexibility</p>
+<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Flight Locked ✓</span>
+</div>
+<p class="text-[11px] text-slate-600">Select your fare tier for <strong>${flt.originCode} → ${flt.destCode}</strong>:</p>
 <div class="grid grid-cols-1 gap-1.5 pt-1">
 <button type="button" onclick="skymateChooseTier('saver')" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#087EBD] hover:bg-sky-50 flex justify-between items-center transition">
 <span class="font-bold text-[#081B33]">1. Saver <span class="text-[10px] text-slate-500 font-normal">(7kg + 15kg bag)</span></span>
@@ -5940,18 +5976,19 @@ appendSkymateBubble(`Fare Tier: ${tierLabel}`, 'user');
 skymateFlow.stage = 'ASK_NAME';
 appendSkymateRichCard(`
 <p class="font-extrabold text-[#081B33]">Step 2/5: Passenger Full Name</p>
-<p class="text-[11px] text-slate-600">Please type the <strong>Passenger's Full Name</strong> (First &amp; Last name as on Govt ID, e.g. <em>Rahul Sharma</em>):</p>
+<p class="text-[11px] text-slate-600">Type the <strong>Passenger's Full Name</strong> below (First &amp; Last name as on Govt ID, e.g. <em>Rahul Sharma</em>):</p>
 `);
 document.getElementById('skymate-input')?.focus();
 }
 function skymateChooseGender(titleVal) {
-skymateFlow.gender = titleVal;
-appendSkymateBubble(`Title: ${titleVal}`, 'user');
+skymateFlow.title = titleVal;
+skymateFlow.gender = (titleVal === 'Mr') ? 'Male' : 'Female';
+appendSkymateBubble(`Title: ${titleVal} (${skymateFlow.gender})`, 'user');
 skymateFlow.stage = 'ASK_PHONE';
 const savedPhone = (typeof currentCustomerProfile !== 'undefined' && currentCustomerProfile?.mobile) ? currentCustomerProfile.mobile : '';
 appendSkymateRichCard(`
 <p class="font-extrabold text-[#081B33]">Step 3/5: Contact Mobile Number</p>
-<p class="text-[11px] text-slate-600">Please enter your <strong>10-digit Mobile Number</strong> for PNR &amp; WhatsApp updates:</p>
+<p class="text-[11px] text-slate-600">Enter your <strong>10-digit Mobile Number</strong> below for PNR &amp; WhatsApp updates:</p>
 ${savedPhone ? `<button type="button" onclick="skymateSubmitPhone('${savedPhone}')" class="mt-1 bg-sky-50 hover:bg-sky-100 text-[#087EBD] border border-sky-200 font-bold px-3 py-1.5 rounded-lg text-[11px]">Use Saved: ${savedPhone}</button>` : ''}
 `);
 document.getElementById('skymate-input')?.focus();
@@ -5970,7 +6007,7 @@ skymateFlow.stage = 'ASK_EMAIL';
 const savedEmail = (typeof firebaseAuth !== 'undefined' && firebaseAuth?.currentUser?.email) ? firebaseAuth.currentUser.email : '';
 appendSkymateRichCard(`
 <p class="font-extrabold text-[#081B33]">Step 4/5: Email Address (for E-Ticket)</p>
-<p class="text-[11px] text-slate-600">Please enter your <strong>Email ID</strong> to receive your official PDF E-Ticket:</p>
+<p class="text-[11px] text-slate-600">Enter your <strong>Email ID</strong> below to receive your official PDF E-Ticket:</p>
 ${savedEmail ? `<button type="button" onclick="skymateSubmitEmail('${savedEmail}')" class="mt-1 bg-sky-50 hover:bg-sky-100 text-[#087EBD] border border-sky-200 font-bold px-3 py-1.5 rounded-lg text-[11px]">Use Saved: ${savedEmail}</button>` : ''}
 `);
 document.getElementById('skymate-input')?.focus();
@@ -5985,14 +6022,14 @@ skymateFlow.email = clean;
 const parts = skymateFlow.fullName.trim().split(/\s+/);
 const firstName = parts[0] || 'Traveller';
 const lastName = parts.slice(1).join(' ') || 'Guest';
-const fInp = document.getElementById('pax-first-0');
-const lInp = document.getElementById('pax-last-0');
-const tSel = document.getElementById('pax-title-0');
+const fInp = document.querySelector('input[name="pax_first_1"]');
+const lInp = document.querySelector('input[name="pax_last_1"]');
+const gRadio = document.querySelector(`input[name="pax_gender_1"][value="${skymateFlow.gender}"]`);
 const cPhone = document.getElementById('contact-phone');
 const cEmail = document.getElementById('contact-email');
 if (fInp) fInp.value = firstName;
 if (lInp) lInp.value = lastName;
-if (tSel) tSel.value = skymateFlow.gender;
+if (gRadio) gRadio.checked = true;
 if (cPhone) cPhone.value = skymateFlow.phone;
 if (cEmail) cEmail.value = skymateFlow.email;
 if (typeof passengerDataList !== 'undefined') {
@@ -6000,10 +6037,13 @@ const count = typeof getTotalTravellersCount === 'function' ? getTotalTravellers
 passengerDataList = [];
 for (let i = 0; i < count; i++) {
 passengerDataList.push({
-title: skymateFlow.gender,
+category: 'Adult',
+gender: skymateFlow.gender,
+title: skymateFlow.title,
 firstName: i === 0 ? firstName : `${firstName} ${i + 1}`,
 lastName,
-name: i === 0 ? `${skymateFlow.gender} ${firstName} ${lastName}` : `${skymateFlow.gender} ${firstName} ${i + 1} ${lastName}`
+dob: '',
+name: i === 0 ? `${skymateFlow.title} ${firstName} ${lastName}` : `${skymateFlow.title} ${firstName} ${i + 1} ${lastName}`
 });
 }
 }
@@ -6011,7 +6051,7 @@ appendSkymateBubble(`Email: ${clean}`, 'user');
 skymateFlow.stage = 'SELECT_SEAT';
 appendSkymateRichCard(`
 <p class="font-extrabold text-[#081B33]">Step 5/5: Seat Preference</p>
-<p class="text-[11px] text-slate-600">How would you like to assign your seat?</p>
+<p class="text-[11px] text-slate-600">Choose your seat option to finalize the fare and open Payment:</p>
 <div class="grid grid-cols-1 gap-1.5 pt-1">
 <button type="button" onclick="skymateChooseSeat('AUTO')" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#087EBD] hover:bg-sky-50 flex justify-between items-center transition">
 <span class="font-bold text-[#081B33]">1. Free Auto-Assign Seat</span>
@@ -6049,12 +6089,12 @@ skymateFlow.stage = 'READY_TO_PAY';
 appendSkymateBubble(`Seat: ${pref === 'WINDOW' ? 'Window Seat' : 'Free Auto Seat'}`, 'user');
 appendSkymateRichCard(`
 <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-<p class="font-extrabold text-emerald-900 text-xs">✅ Ready for Payment! Promo ${bestPromo} Applied</p>
+<p class="font-extrabold text-emerald-900 text-xs">✅ Booking Ready for Payment! Promo ${bestPromo} Applied</p>
 </div>
 <div class="space-y-1 text-[11px] text-slate-700">
 <p><strong>Flight:</strong> ${flt.airline || ''} ${flt.flightNumber || ''} (${flt.originCode || ''} → ${flt.destCode || ''})</p>
 <p><strong>Time:</strong> ${flt.departureTime || '--'} → ${flt.arrivalTime || '--'}</p>
-<p><strong>Passenger:</strong> ${skymateFlow.gender} ${skymateFlow.fullName}</p>
+<p><strong>Passenger:</strong> ${skymateFlow.title} ${skymateFlow.fullName} (${skymateFlow.gender})</p>
 <p><strong>Contact:</strong> ${skymateFlow.phone} • ${skymateFlow.email}</p>
 <p><strong>Seat:</strong> ${pref === 'WINDOW' ? 'Window (+₹200)' : 'Auto-Assigned (Free)'}</p>
 <p class="text-sm font-black text-[#081B33] pt-1">Total Payable: <span class="text-[#087EBD]">${totalText}</span></p>
@@ -6071,11 +6111,13 @@ appendSkymateRichCard(`
 }
 function skymateLaunchUpiPayment() {
 resetSkymateFlow();
+if (skymateIsExpanded) toggleSkymateExpand();
 if (typeof toggleSkymateChat === 'function') toggleSkymateChat();
 if (typeof openUpiPaymentSheet === 'function') openUpiPaymentSheet();
 }
 function skymateLaunchWalletPayment() {
 resetSkymateFlow();
+if (skymateIsExpanded) toggleSkymateExpand();
 if (typeof toggleSkymateChat === 'function') toggleSkymateChat();
 if (typeof payTicketViaSkyAirWallet === 'function') payTicketViaSkyAirWallet();
 }
@@ -6096,6 +6138,11 @@ const numMatch = trimmed.match(/^([1-7])$/);
 if (numMatch) {
 typingBubble.remove();
 skymateChooseFlightByIndex(parseInt(numMatch[1], 10) - 1);
+return true;
+}
+if (/(cheapest|sasta|sasti|first|1st|pehli|select|book)/i.test(lower)) {
+typingBubble.remove();
+skymateChooseFlightByIndex(0);
 return true;
 }
 } else if (skymateFlow.stage === 'SELECT_TIER') {
@@ -6135,6 +6182,13 @@ if (/1|free|auto/i.test(lower)) { typingBubble.remove(); skymateChooseSeat('AUTO
 }
 }
 const airports = typeof parseAirportsFromMessage === 'function' ? parseAirportsFromMessage(userMsg) : [];
+if (currentFlights.length > 0 && airports.length < 2 && /(cheapest|sasta|sasti|first|1st|pehli|select|book this|book karo)/i.test(lower)) {
+const sorted = typeof sortAndFilterList === 'function' ? sortAndFilterList(currentFlights) : currentFlights;
+skymateFlow.flights = sorted.slice(0, 7);
+typingBubble.remove();
+skymateChooseFlightByIndex(0);
+return true;
+}
 const isFlightIntent = airports.length >= 2 && airports[0] !== airports[1];
 if (isFlightIntent) {
 const origin = airports[0];
