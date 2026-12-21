@@ -4533,8 +4533,22 @@ function buildStandaloneTicketHtml(b, statusOverride = null) {
     const airFareCharge = Math.max(0, totalPaid + discountAmt - (seatFee + fuelCharge + asfCharge + udfCharge + audfCharge + gstCharge));
     const promoCode = String(b.couponUsed || fb.couponCode || 'SKY35');
     const utrRef = String(b.utrNumber || b.utr || '--');
-    const phoneDisplay = String(b.phone || b.contactPhone || '--');
-    const emailDisplay = String(b.email || b.customerEmail || '--');
+    const phoneRaw = String(b.phone || b.contactPhone || '--');
+    const emailRaw = String(b.email || b.customerEmail || '--');
+    const phoneDisplay = (() => {
+        const d = phoneRaw.replace(/\D/g, '');
+        if (d.length >= 10) {
+            const last10 = d.slice(-10);
+            return `+91-${last10.slice(0, 2)}XXXXXX${last10.slice(-2)}`;
+        }
+        return phoneRaw;
+    })();
+    const emailDisplay = (() => {
+        const em = emailRaw.trim();
+        if (!em || em === '--' || !em.includes('@')) return em || '--';
+        if (em.length <= 4) return `${em[0]}***${em.slice(-1)}`;
+        return `${em[0]}*${'X'.repeat(Math.min(12, Math.max(4, em.length - 4)))}${em.slice(-2)}`;
+    })();
 
     const qrLines = [
         `${airlineName.toUpperCase()} E-TICKET`,
@@ -4546,6 +4560,7 @@ function buildStandaloneTicketHtml(b, statusOverride = null) {
         `UTR: ${utrRef} | INR ${totalPaid}`
     ].join('\n');
     const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=2&data=${encodeURIComponent(qrLines)}`;
+    const pdf417ImgUrl = `https://bwipjs-api.metafloor.com/?bcid=pdf417&text=${encodeURIComponent(qrLines)}&scale=2&height=12&columns=8&eclevel=2`;
 
     const isAkasa = /akasa/i.test(airlineName) || /^QP\b/i.test(flightNo);
     const isAirIndia = /air\s*india/i.test(airlineName) || /^AI\b/i.test(flightNo) || /^IX\b/i.test(flightNo);
@@ -4829,15 +4844,14 @@ h3{font-size:15px;font-weight:800;margin:18px 0 10px;color:#0f172a}
 .pax-grid-val{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11px;color:#334155}
 .seg-box{border:1px solid #94a3b8;border-radius:8px;padding:14px 16px;margin-top:14px}
 .seg-hdr{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:10px}
-.code-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 0 14px;flex-wrap:wrap}
-.bc-strip{font-family:monospace;font-size:11px;font-weight:700;border:1px solid #cbd5e1;padding:6px 10px;border-radius:4px;background:#f8fafc;letter-spacing:.04em}
-.qr-img{width:96px;height:96px;border:1px solid #cbd5e1;border-radius:6px;padding:3px;background:#fff}
-.itin{display:grid;grid-template-columns:1fr 160px 1fr;gap:12px;align-items:center}
-.city{font-size:18px;font-weight:900;color:#0f172a;margin:0}
-.apt{font-size:11px;color:#475569;margin:3px 0 0}
-.tm{font-size:13px;font-weight:800;margin:10px 0 0}
-.dur{text-align:center;font-size:11px;font-weight:700;color:#334155}
-.dur-line{height:1px;background:#94a3b8;margin:6px 0}
+.code-row{display:flex;justify-content:flex-start;align-items:center;margin:12px 0 16px}
+.pdf417-img{height:58px;width:auto;max-width:290px;display:block;image-rendering:pixelated}
+.itin{display:grid;grid-template-columns:1fr 200px 1fr;gap:10px;align-items:start}
+.city{font-size:19px;font-weight:900;color:#0f172a;margin:0}
+.apt{font-size:11.5px;color:#334155;margin:4px 0 0;line-height:1.4}
+.tm{font-size:14px;font-weight:800;margin:14px 0 0}
+.dur{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:700;color:#0f172a;padding-top:4px;white-space:nowrap}
+.dur-dash{width:28px;height:1.5px;background:#0f172a;display:inline-block}
 .tiny{font-size:10px;color:#475569;margin-top:8px}
 .dash-sep{border-top:2px dashed #cbd5e1;margin:22px 0}
 .bag-box{border:1px solid #94a3b8;border-radius:8px;padding:14px 16px}
@@ -4870,12 +4884,11 @@ ${paxHtml}
 <div class="seg-box">
 <div class="seg-hdr">&#9992; ${flightNo} (${aircraft}) &bull; ${shortDate} &bull; Check-in/Bag Drop Closes: ${bagDropClose} hrs</div>
 <div class="code-row">
-<div class="bc-strip">${pnr}-${flightNo.replace(/\s+/g, '')}</div>
-<img src="${qrImgUrl}" alt="Ticket QR Code" class="qr-img" />
+<img src="${pdf417ImgUrl}" alt="IndiGo Boarding Barcode" class="pdf417-img" onerror="this.onerror=null;this.src='${qrImgUrl}';this.style.height='72px';" />
 </div>
 <div class="itin">
 <div><p class="city">${originCity}</p><p class="apt">${originAirport}</p><p class="tm">${depTime} hrs, ${shortDate}</p></div>
-<div class="dur"><div class="dur-line"></div>Travel Time ${durationText}<div class="dur-line"></div></div>
+<div class="dur"><span class="dur-dash"></span><span>Travel Time ${durationText}</span><span class="dur-dash"></span></div>
 <div style="text-align:right"><p class="city">${destCity}</p><p class="apt">${destAirport}</p><p class="tm">${arrTime} hrs, ${shortDate}</p></div>
 </div>
 </div>
