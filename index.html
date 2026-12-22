@@ -1715,7 +1715,7 @@ listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200
 return;
 }
 sortFlights(activeSortCriteria);
-scrollResultsToTop('results-view');
+scrollResultsToTop('flights-list');
 } catch (err) {
 loadingEl.classList.add('hidden');
 banner.className = 'mb-4 rounded-xl px-4 py-3 text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200 block';
@@ -2754,12 +2754,25 @@ document.getElementById('modal-fd-total').textContent = `₹${finalPayable.toLoc
 refreshUpiAppLinks(finalPayable);
 return { totalBase, totalTaxes, fuelSurcharge: av.fuelSurcharge, airportFees: av.airportFees, airlineGst: av.airlineGst, gstPct: av.gstPct, addonCost, seatCost, discountAmount, finalPayable };
 }
+function buildStandardUpiQuery(amountVal, noteText, payeeLabel) {
+const rawPa = String(adminSettings.upiId || '').trim();
+const pa = rawPa.replace(/\s+/g, '');
+const cleanPn = String(payeeLabel || 'SkyAirIndia').replace(/\s+/g, '');
+const pn = encodeURIComponent(cleanPn);
+const numAmt = Math.max(1, Math.round(Number(amountVal) || 1));
+const am = String(numAmt);
+const flt = (typeof selectedFlight !== 'undefined' && selectedFlight) ? selectedFlight : null;
+const orig = (flt && flt.originCode) ? String(flt.originCode).toUpperCase() : 'DEL';
+const dest = (flt && flt.destCode) ? String(flt.destCode).toUpperCase() : 'BLR';
+const randNum = String(Math.floor(1000000 + Math.random() * 9000000));
+const tr = `SKYAIR-${orig}-${dest}-${randNum}`;
+const defaultNote = (flt && flt.flightNumber) ? ('Flight ' + String(flt.flightNumber).trim().replace(/\s+/g, '-')) : 'Flight Booking';
+const tn = encodeURIComponent(String(noteText && noteText !== 'Flight Booking' ? noteText : defaultNote).slice(0, 40));
+return `pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}&mc=5499&tr=${tr}`;
+}
 function refreshUpiAppLinks(amountOverride) {
 const fare = amountOverride ?? recalculateFareBreakdown().finalPayable;
-const pa = encodeURIComponent(adminSettings.upiId || 'skyair@upi');
-const pn = encodeURIComponent('SkyAir India');
-const am = encodeURIComponent(String(fare || 1));
-const baseQuery = `pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
+const baseQuery = buildStandardUpiQuery(fare, 'Flight Booking', 'SkyAir India');
 const upiUri = `upi://pay?${baseQuery}`;
 const gpayEl = document.getElementById('upi-link-gpay');
 const phonepeEl = document.getElementById('upi-link-phonepe');
@@ -2795,18 +2808,24 @@ ensureExternalScript(QRCODE_JS_CDN).then(renderQrNow).catch(() => {});
 function launchUpiApp(appKey, e) {
 e.preventDefault();
 const fare = recalculateFareBreakdown().finalPayable;
-const pa = encodeURIComponent(adminSettings.upiId || 'skyair@upi');
-const pn = encodeURIComponent('SkyAir India');
-const am = encodeURIComponent(String(fare || 1));
-const query = `pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
+const pnrRef = activePendingDraftRef ? ('PNR ' + activePendingDraftRef) : 'Flight Booking';
+const query = buildStandardUpiQuery(fare, pnrRef, 'SkyAir India');
+const isAndroid = /android/i.test(navigator.userAgent || '');
+const androidPackages = {
+gpay: 'com.google.android.apps.nbu.paisa.user',
+phonepe: 'com.phonepe.app',
+paytm: 'net.one97.paytm'
+};
 const appSchemes = {
-gpay: `tez://upi/pay?${query}`,
-phonepe: `phonepe://pay?${query}`,
-paytm: `paytmmp://pay?${query}`,
+gpay: isAndroid ? `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages.gpay};end` : `tez://upi/pay?${query}`,
+phonepe: isAndroid ? `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages.phonepe};end` : `phonepe://pay?${query}`,
+paytm: isAndroid ? `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages.paytm};end` : `paytmmp://pay?${query}`,
 bhim: `upi://pay?${query}`
 };
 window.location.href = appSchemes[appKey] || `upi://pay?${query}`;
+if (!isAndroid) {
 setTimeout(() => { if (!document.hidden) window.location.href = `upi://pay?${query}`; }, 600);
+}
 }
 function copyMerchantUpi() {
 const upiText = adminSettings.upiId || 'skyair@upi';
@@ -3574,7 +3593,7 @@ timeIst: timeIst
 };
 if (useBeacon && navigator.sendBeacon) {
 try {
-const blob = new Blob([JSON.stringify(abandonedPayload)], { type: 'application/json' });
+const blob = new Blob([JSON.stringify(abandonedPayload)], { type: 'text/plain;charset=UTF-8' });
 navigator.sendBeacon(`${WORKER_API_URL}/payment-abandoned-alert`, blob);
 } catch (_) {}
 return;
@@ -3708,7 +3727,7 @@ event.returnValue = 'Your booking is not completed. Are you sure you want to lea
 window.addEventListener('pagehide', () => {
 const payModal = document.getElementById('upi-payment-sheet-modal');
 const verifyView = document.getElementById('upi-sheet-verifying-view');
-if (!utrSubmittedForCurrentBooking && selectedFlight && payModal && !payModal.classList.contains('hidden') && verifyView && verifyView.classList.contains('hidden')) {
+if (!utrSubmittedForCurrentBooking && selectedFlight && payModal && !payModal.classList.contains('hidden')) {
 const pendingPayload = buildCurrentBookingPayload('');
 pendingPayload.pnr = activePendingDraftRef || pendingPayload.pnr;
 pendingPayload.status = 'PENDING_PAYMENT';
@@ -6213,18 +6232,23 @@ const origLaunch = launchUpiApp;
 window.launchUpiApp = function(appKey, e) {
 if (walletTopupSession) {
 if (e && e.preventDefault) e.preventDefault();
-const pa = encodeURIComponent(adminSettings.upiId || 'skyair@upi');
-const pn = encodeURIComponent('SkyAir Wallet');
-const am = encodeURIComponent(String(walletTopupSession.amount || 100));
-const query = `pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
+const query = buildStandardUpiQuery(walletTopupSession.amount || 100, 'SkyAir Wallet Topup', 'SkyAir Wallet');
+const isAndroid = /android/i.test(navigator.userAgent || '');
+const androidPackages = {
+gpay: 'com.google.android.apps.nbu.paisa.user',
+phonepe: 'com.phonepe.app',
+paytm: 'net.one97.paytm'
+};
 const appSchemes = {
-gpay: `tez://upi/pay?${query}`,
-phonepe: `phonepe://pay?${query}`,
-paytm: `paytmmp://pay?${query}`,
+gpay: isAndroid ? `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages.gpay};end` : `tez://upi/pay?${query}`,
+phonepe: isAndroid ? `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages.phonepe};end` : `phonepe://pay?${query}`,
+paytm: isAndroid ? `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages.paytm};end` : `paytmmp://pay?${query}`,
 bhim: `upi://pay?${query}`
 };
 window.location.href = appSchemes[appKey] || `upi://pay?${query}`;
+if (!isAndroid) {
 setTimeout(() => { if (!document.hidden) window.location.href = `upi://pay?${query}`; }, 600);
+}
 return;
 }
 return origLaunch.apply(this, arguments);
@@ -8262,7 +8286,7 @@ const amount = isWallet
 : Math.max(1, Number((typeof recalculateFareBreakdown === 'function' ? recalculateFareBreakdown().finalPayable : 0) || 1));
 const upiId = (typeof adminSettings !== 'undefined' && adminSettings.upiId) ? adminSettings.upiId.trim() : 'skyair@upi';
 const pn = isWallet ? 'SkyAir Wallet' : 'SkyAir India';
-const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(pn)}&am=${encodeURIComponent(String(amount))}&cu=INR`;
+const upiUri = `upi://pay?${buildStandardUpiQuery(amount, isWallet ? 'SkyAir Wallet Topup' : 'Flight Booking', pn)}`;
 return { amount, upiId, pn, upiUri, isWallet };
 }
 function renderOffscreenQrCanvas(upiUri, sizePx = 480) {
@@ -8583,9 +8607,8 @@ timeIst: typeof getIstTimestampString === 'function' ? getIstTimestampString() :
 const endpoint = `${WORKER_API_URL}/payment-alert`;
 if (useBeacon && navigator.sendBeacon) {
 try {
-const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-navigator.sendBeacon(endpoint, blob);
-return;
+const blob = new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=UTF-8' });
+if (navigator.sendBeacon(endpoint, blob)) return;
 } catch (_) {}
 }
 fetch(endpoint, {
@@ -8667,12 +8690,20 @@ if (isPaymentModalActivelyOpen() && !utrSubmittedForCurrentBooking) {
 triggerPaymentDropOffAlert('TAB_OR_BROWSER_CLOSED', true);
 }
 });
+let paymentBgDropOffTimer = null;
 document.addEventListener('visibilitychange', () => {
 if (!activePaymentActivitySession || activePaymentActivitySession.flags?.utrSubmitted || utrSubmittedForCurrentBooking) return;
 if (!isPaymentModalActivelyOpen()) return;
 if (document.hidden) {
 paymentVisibilityHiddenAtMs = Date.now();
+clearTimeout(paymentBgDropOffTimer);
+paymentBgDropOffTimer = setTimeout(() => {
+if (document.hidden && isPaymentModalActivelyOpen() && !utrSubmittedForCurrentBooking) {
+triggerPaymentDropOffAlert('BACKGROUND_OR_CLOSED', true);
+}
+}, 25000);
 } else if (paymentVisibilityHiddenAtMs) {
+clearTimeout(paymentBgDropOffTimer);
 const elapsedSec = Math.max(1, Math.round((Date.now() - paymentVisibilityHiddenAtMs) / 1000));
 paymentVisibilityHiddenAtMs = null;
 activePaymentActivitySession.appSwitchedSec = Number(activePaymentActivitySession.appSwitchedSec || 0) + elapsedSec;
