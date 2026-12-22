@@ -2755,20 +2755,14 @@ refreshUpiAppLinks(finalPayable);
 return { totalBase, totalTaxes, fuelSurcharge: av.fuelSurcharge, airportFees: av.airportFees, airlineGst: av.airlineGst, gstPct: av.gstPct, addonCost, seatCost, discountAmount, finalPayable };
 }
 function buildStandardUpiQuery(amountVal, noteText, payeeLabel) {
-const rawPa = String(adminSettings.upiId || '').trim();
-const pa = encodeURIComponent(rawPa.replace(/\s+/g, ''));
-const cleanPn = String(payeeLabel || 'SkyAirIndia').replace(/\s+/g, '');
+const rawPa = String(adminSettings.upiId || '').trim().replace(/\s+/g, '');
+const pa = encodeURIComponent(rawPa);
+const isIndigoVpa = rawPa.toLowerCase() === '1002i763g6@mairtel';
+const cleanPn = isIndigoVpa ? 'INDIGO' : String(payeeLabel || 'SkyAirIndia').replace(/\s+/g, '');
 const pn = encodeURIComponent(cleanPn);
 const numAmt = Math.max(1, Math.round(Number(amountVal) || 1));
 const am = String(numAmt);
-const flt = (typeof selectedFlight !== 'undefined' && selectedFlight) ? selectedFlight : null;
-const orig = (flt && flt.originCode) ? String(flt.originCode).toUpperCase() : 'DEL';
-const dest = (flt && flt.destCode) ? String(flt.destCode).toUpperCase() : 'BLR';
-const randNum = String(Math.floor(1000000 + Math.random() * 9000000));
-const tr = `SKYAIR-${orig}-${dest}-${randNum}`;
-const defaultNote = (flt && flt.flightNumber) ? ('Flight ' + String(flt.flightNumber).trim().replace(/\s+/g, '-')) : 'Flight Booking';
-const tn = encodeURIComponent(String(noteText && noteText !== 'Flight Booking' ? noteText : defaultNote).slice(0, 40));
-return `pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}&mc=5499&tr=${tr}`;
+return `pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
 }
 function refreshUpiAppLinks(amountOverride) {
 const fare = amountOverride ?? recalculateFareBreakdown().finalPayable;
