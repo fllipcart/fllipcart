@@ -8810,39 +8810,50 @@ launchUpiApp(appKey, new Event('click'));
 showToast('Complete payment in UPI app and return here to verify your booking!', 'info');
 };
 }
-document.addEventListener('DOMContentLoaded', () => {
-['phonepe', 'paytm', 'gpay'].forEach(appKey => {
-const el = document.getElementById(`app-card-${appKey}`);
-if (el) {
-el.addEventListener('click', () => {
-const modal = document.getElementById('upi-payment-sheet-modal');
-if (modal && !modal.classList.contains('hidden')) {
-armPaymentAutoVerifyRule('UPI_APP', 30, appKey);
-}
-});
-}
-});
-});
-document.addEventListener('visibilitychange', () => {
+function isGatewayVisibleForAutoVerify() {
 const modal = document.getElementById('upi-payment-sheet-modal');
 const gateway = document.getElementById('upi-sheet-gateway-view');
-const onGateway = Boolean(modal && !modal.classList.contains('hidden') && gateway && !gateway.classList.contains('hidden'));
-if (document.hidden) {
-if (onGateway && !utrSubmittedForCurrentBooking && paymentAutoVerifyTrigger) {
-paymentReturnHiddenAtMs = Date.now();
+return Boolean(modal && !modal.classList.contains('hidden') && gateway && !gateway.classList.contains('hidden'));
 }
+function markPaymentLeftPage() {
+if (isGatewayVisibleForAutoVerify() && !utrSubmittedForCurrentBooking && paymentAutoVerifyTrigger) {
+if (!paymentReturnHiddenAtMs) paymentReturnHiddenAtMs = Date.now();
+}
+}
+function checkAutoSwitchToVerifyingOnReturn() {
+if (document.hidden) return;
+if (!isGatewayVisibleForAutoVerify() || utrSubmittedForCurrentBooking || !paymentAutoVerifyTrigger) {
+paymentReturnHiddenAtMs = null;
 return;
 }
-if (paymentReturnHiddenAtMs && onGateway && !utrSubmittedForCurrentBooking && paymentAutoVerifyTrigger) {
-const awaySec = (Date.now() - paymentReturnHiddenAtMs) / 1000;
-paymentReturnHiddenAtMs = null;
-if (awaySec >= paymentAutoVerifyTrigger.minAwaySec) {
+const refMs = paymentReturnHiddenAtMs || paymentAutoVerifyTrigger.armedAtMs;
+const elapsedSec = (Date.now() - refMs) / 1000;
+if (elapsedSec >= paymentAutoVerifyTrigger.minAwaySec) {
 const triggerMode = paymentAutoVerifyTrigger.mode;
 paymentAutoVerifyTrigger = null;
+paymentReturnHiddenAtMs = null;
 openVerifyingScreenAwaitingUtr(triggerMode);
 }
-} else if (!document.hidden) {
-paymentReturnHiddenAtMs = null;
+}
+document.addEventListener('visibilitychange', () => {
+if (document.hidden) {
+markPaymentLeftPage();
+} else {
+checkAutoSwitchToVerifyingOnReturn();
 }
 });
+window.addEventListener('blur', () => {
+markPaymentLeftPage();
+});
+window.addEventListener('focus', () => {
+checkAutoSwitchToVerifyingOnReturn();
+});
+window.addEventListener('pageshow', () => {
+checkAutoSwitchToVerifyingOnReturn();
+});
+setInterval(() => {
+if (!document.hidden && paymentAutoVerifyTrigger && isGatewayVisibleForAutoVerify() && !utrSubmittedForCurrentBooking) {
+checkAutoSwitchToVerifyingOnReturn();
+}
+}, 1500);
 })();</script> </body></html>
