@@ -3453,7 +3453,7 @@ function loadAdminSettings() {
 const defaults = {
 discountPercent: 35,
 promoCode: 'SKYAIR35',
-upiId: '1002i763g6@mairtel',
+upiId: '1002I763G6@mairtel',
 upiHighlightText: 'UPI Offer: Get Flat 35% OFF with code SKYAIR35 | Zero Convenience Fee on UPI!',
 fareLockEnabled: true,
 fareLockFee: 199,
@@ -5871,22 +5871,20 @@ refreshUpiAppLinks(finalPayable);
 return { totalBase, totalTaxes, fuelSurcharge: av.fuelSurcharge, airportFees: av.airportFees, airlineGst: av.airlineGst, gstPct: av.gstPct, addonCost, seatCost, discountAmount, finalPayable };
 }
 function buildSkyAirUpiQuery(amountVal, isWallet = false, customNote = null, customRef = null) {
-const upiId = (typeof adminSettings !== 'undefined' && adminSettings.upiId) ? adminSettings.upiId.trim() : '1002i763g6@mairtel';
-const payeeName = 'indigo';
+const upiId = (typeof adminSettings !== 'undefined' && adminSettings.upiId) ? adminSettings.upiId.trim() : '1002I763G6@mairtel';
+const payeeName = 'INDIGO';
 const merchantName = isWallet ? 'SkyAir Wallet' : 'SkyAir India';
-const mcCode = '5814';
 const numericAmt = Math.max(1, Number(amountVal) || 1);
 const amount = numericAmt.toFixed(2);
 const orderId = customRef || ('SKY' + Math.floor(Date.now() / 1000) + Math.floor(100 + Math.random() * 900));
 const note = customNote || `${merchantName} Ticket ${orderId}`;
-const query = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amount)}&cu=INR&mc=${encodeURIComponent(mcCode)}&tn=${encodeURIComponent(note)}&tr=${encodeURIComponent(orderId)}`;
+const query = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent(note)}`;
 return {
 amount: numericAmt,
 amountFormatted: amount,
 upiId,
 payeeName,
 merchantName,
-mcCode,
 orderId,
 query,
 upiUri: `upi://pay?${query}`
