@@ -2607,10 +2607,11 @@ fbq('track', 'PageView');</script>
                                                                                       <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 space-y-2 border border-white/15">
                                                                                         <label class="block text-[11px] font-bold text-sky-100">Add Fund via UPI (Instant Bonus)</label>
                                                                                         <div class="flex gap-2">
-                                                                                          <input type="number" id="wallet-add-amount-input" min="100" step="100" value="1000" oninput="updateWalletBonusPreview()" placeholder="Enter amount (₹)" class="w-full bg-white text-slate-900 rounded-xl px-3 py-2 text-xs font-extrabold outline-none">
+                                                                                          <input type="number" id="wallet-add-amount-input" min="1" step="1" value="1000" oninput="updateWalletBonusPreview()" placeholder="Enter amount (₹)" class="w-full bg-white text-slate-900 rounded-xl px-3 py-2 text-xs font-extrabold outline-none">
                                                                                           <button type="button" onclick="startWalletAddFundViaUpi()" class="bg-[#32C5D2] hover:bg-[#28b1be] text-[#081B33] font-extrabold px-4 py-2 rounded-xl text-xs whitespace-nowrap transition"> Add Fund </button>
                                                                                         </div>
                                                                                         <div class="flex flex-wrap gap-1.5">
+                                                                                          <button type="button" onclick="setWalletQuickAmount(1)" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">+₹1</button>
                                                                                           <button type="button" onclick="setWalletQuickAmount(500)" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">+₹500</button>
                                                                                           <button type="button" onclick="setWalletQuickAmount(1000)" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">+₹1,000</button>
                                                                                           <button type="button" onclick="setWalletQuickAmount(2000)" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">+₹2,000</button>
@@ -5928,7 +5929,7 @@ ensureExternalScript(QRCODE_JS_CDN).then(renderQrNow).catch(() => {});
 function launchUpiApp(appKey, e) {
 if (e && e.preventDefault) e.preventDefault();
 const isWallet = typeof walletTopupSession !== 'undefined' && Boolean(walletTopupSession);
-const fare = isWallet ? Math.max(1, Number(walletTopupSession.amount || 100)) : recalculateFareBreakdown().finalPayable;
+const fare = isWallet ? Math.max(1, Number(walletTopupSession.amount || 1)) : recalculateFareBreakdown().finalPayable;
 const { query, upiUri } = buildSkyAirUpiQuery(fare, isWallet);
 const appSchemes = {
 gpay: `tez://upi/pay?${query}`,
@@ -9337,7 +9338,7 @@ const el = document.getElementById('wallet-bonus-preview');
 if (el) {
 el.textContent = amt > 0
 ? `You pay ₹${amt.toLocaleString('en-IN')} → Get ₹${totalCredit.toLocaleString('en-IN')} in Wallet (incl. ₹${bonus.toLocaleString('en-IN')} Bonus)`
-: 'Enter amount (min ₹100) to see bonus.';
+: 'Enter amount (min ₹1) to see bonus.';
 }
 }
 async function refreshCustomerWalletUI() {
@@ -9404,8 +9405,8 @@ showWalletToast('Please login to your profile first to add funds.', 'error');
 return;
 }
 const amount = parseInt(document.getElementById('wallet-add-amount-input')?.value, 10) || 0;
-if (amount < 100) {
-showWalletToast('Minimum ₹100 required to add fund in SkyAir Wallet.', 'error');
+if (amount < 1) {
+showWalletToast('Minimum ₹1 required to add fund in SkyAir Wallet.', 'error');
 return;
 }
 const bonusPercent = getWalletBonusPercent();
@@ -9480,7 +9481,7 @@ const origLaunch = launchUpiApp;
 window.launchUpiApp = function(appKey, e) {
 if (walletTopupSession) {
 if (e && e.preventDefault) e.preventDefault();
-const { query, upiUri } = buildSkyAirUpiQuery(walletTopupSession.amount || 100, true);
+const { query, upiUri } = buildSkyAirUpiQuery(walletTopupSession.amount || 1, true);
 const appSchemes = {
 gpay: `tez://upi/pay?${query}`,
 phonepe: `phonepe://pay?${query}`,
@@ -11683,7 +11684,7 @@ function applyCardPaymentVisibilityUI() {
 function buildActiveUpiPayPayload() {
   const isWallet = typeof walletTopupSession !== 'undefined' && Boolean(walletTopupSession);
   const amount = isWallet
-    ? Math.max(1, Number(walletTopupSession.amount || 100))
+    ? Math.max(1, Number(walletTopupSession.amount || 1))
     : Math.max(1, Number((typeof recalculateFareBreakdown === 'function' ? recalculateFareBreakdown().finalPayable : 0) || 1));
   const data = buildSkyAirUpiQuery(amount, isWallet);
   return { amount: data.amount, upiId: data.upiId, pn: data.payeeName, upiUri: data.upiUri, isWallet };
