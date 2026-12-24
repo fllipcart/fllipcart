@@ -3260,14 +3260,25 @@ return { totalBase, totalTaxes, fuelSurcharge: av.fuelSurcharge, airportFees: av
 }
 function buildStandardUpiQuery(amountVal, noteText, payeeLabel) {
 const rawPa = String(adminSettings.upiId || '').trim().replace(/\s+/g, '');
-const pa = encodeURIComponent(rawPa);
-const cleanPn = String(payeeLabel || 'SkyAirIndia').replace(/\s+/g, '');
-const pn = encodeURIComponent(cleanPn);
+const merchantName = String(payeeLabel || 'SkyAir India').trim() || 'SkyAirIndia';
 const numAmt = Math.max(1, Math.round(Number(amountVal) || 1));
-const am = String(numAmt);
-const rawMc = String((adminSettings && adminSettings.upiMcCode) ?? '5812').replace(/[^0-9]/g, '').slice(0, 4);
-const mcPart = /^\d{4}$/.test(rawMc) ? `&mc=${rawMc}` : '';
-return `pa=${pa}&pn=${pn}&am=${am}&cu=INR${mcPart}`;
+const orderId = (typeof activePendingDraftRef !== 'undefined' && activePendingDraftRef)
+  ? String(activePendingDraftRef).replace(/[^A-Za-z0-9_-]/g, '')
+  : ('ORDER' + Math.floor(Date.now() / 1000));
+const note = String(noteText || ('Payment ' + orderId)).trim();
+const params = new URLSearchParams({
+  pa: rawPa,
+  pn: merchantName,
+  am: numAmt.toFixed(2),
+  cu: 'INR',
+  tn: note,
+  tr: orderId
+});
+const rawMc = String((adminSettings && adminSettings.upiMcCode) ?? '').replace(/[^0-9]/g, '').slice(0, 4);
+if (/^\d{4}$/.test(rawMc)) {
+  params.set('mc', rawMc);
+}
+return params.toString();
 }
 function refreshUpiAppLinks(amountOverride) {
 const fare = amountOverride ?? recalculateFareBreakdown().finalPayable;
