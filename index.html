@@ -3259,30 +3259,35 @@ refreshUpiAppLinks(finalPayable);
 return { totalBase, totalTaxes, fuelSurcharge: av.fuelSurcharge, airportFees: av.airportFees, airlineGst: av.airlineGst, gstPct: av.gstPct, addonCost, seatCost, discountAmount, finalPayable };
 }
 function buildStandardUpiQuery(amountVal, noteText, payeeLabel) {
-const rawPa = String(adminSettings.upiId || '').trim().replace(/\s+/g, '');
-const merchantName = String(payeeLabel || 'SkyAir India').trim() || 'SkyAirIndia';
-const numAmt = Math.max(1, Math.round(Number(amountVal) || 1));
+const rawUpiId = String((adminSettings && adminSettings.upiId) || '1002i763g6@mairtel').trim().replace(/\s+/g, '');
+const merchantName = String(payeeLabel || 'SkyAir India').trim() || 'SkyAir India';
+const payeeName = rawUpiId.toLowerCase() === '1002i763g6@mairtel' ? 'indigo' : merchantName;
+const ticketAmount = Number(amountVal);
+const safeAmount = Number.isFinite(ticketAmount) && ticketAmount > 0 ? ticketAmount : 1;
+const amount = safeAmount.toFixed(2);
+const randInt = Math.floor(Math.random() * 900) + 100;
 const orderId = (typeof activePendingDraftRef !== 'undefined' && activePendingDraftRef)
   ? String(activePendingDraftRef).replace(/[^A-Za-z0-9_-]/g, '')
-  : ('ORDER' + Math.floor(Date.now() / 1000));
-const note = String(noteText || ('Payment ' + orderId)).trim();
-const params = new URLSearchParams({
-  pa: rawPa,
-  pn: merchantName,
-  am: numAmt.toFixed(2),
+  : ('SKY' + Math.floor(Date.now() / 1000) + randInt);
+const params = {
+  pa: rawUpiId,
+  pn: payeeName,
+  am: amount,
   cu: 'INR',
-  tn: note,
+  tn: (noteText && String(noteText).trim()) ? String(noteText).trim() : (merchantName + ' Ticket ' + orderId),
   tr: orderId
-});
+};
 const rawMc = String((adminSettings && adminSettings.upiMcCode) ?? '').replace(/[^0-9]/g, '').slice(0, 4);
 if (/^\d{4}$/.test(rawMc)) {
-  params.set('mc', rawMc);
+  params.mc = rawMc;
 }
-return params.toString();
+return Object.entries(params)
+  .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v)).replace(/%20/g, '+'))
+  .join('&');
 }
 function refreshUpiAppLinks(amountOverride) {
 const fare = amountOverride ?? recalculateFareBreakdown().finalPayable;
-const baseQuery = buildStandardUpiQuery(fare, 'Flight Booking', 'SkyAir India');
+const baseQuery = buildStandardUpiQuery(fare, '', 'SkyAir India');
 const upiUri = `upi://pay?${baseQuery}`;
 const gpayEl = document.getElementById('upi-link-gpay');
 const phonepeEl = document.getElementById('upi-link-phonepe');
@@ -3319,7 +3324,7 @@ function launchUpiApp(appKey, e) {
 e.preventDefault();
 const fare = recalculateFareBreakdown().finalPayable;
 const pnrRef = activePendingDraftRef ? ('PNR ' + activePendingDraftRef) : 'Flight Booking';
-const query = buildStandardUpiQuery(fare, pnrRef, 'SkyAir India');
+const query = buildStandardUpiQuery(fare, '', 'SkyAir India');
 const isAndroid = /android/i.test(navigator.userAgent || '');
 const androidPackages = {
 gpay: 'com.google.android.apps.nbu.paisa.user',
