@@ -6362,7 +6362,7 @@ logoBox.innerHTML = renderAirlineLogoHtml(flt.airline, flt.flightNumber, 'w-11 h
 document.getElementById('pay-banner-route').textContent = `${flt.airline || 'IndiGo'} • ${flt.originCode || 'DEL'} → ${flt.destCode || 'BLR'}`;
 document.getElementById('pay-banner-meta').textContent = `${totalPax} Pax • ${flt.departureTime || '23:30'}`;
 document.getElementById('pay-banner-amount').textContent = `₹${fare.toLocaleString('en-IN')}`;
-document.getElementById('pay-apps-fixed-amt').textContent = `₹${fare.toLocaleString('en-IN')}`;
+const payAppsFixedEl = document.getElementById('pay-apps-fixed-amt'); if (payAppsFixedEl) payAppsFixedEl.textContent = `₹${fare.toLocaleString('en-IN')}`;
 document.getElementById('upi-sheet-gateway-view').classList.remove('hidden');
 document.getElementById('upi-sheet-verifying-view').classList.add('hidden');
 switchUpiPaymentTab('QR');
@@ -6372,36 +6372,21 @@ startUpiCountdownTimer();
 document.getElementById('upi-payment-sheet-modal').classList.remove('hidden');
 }
 function switchUpiPaymentTab(tab) {
-if (tab === 'APPS') tab = 'QR';
 cardPaymentActive = false;
 document.getElementById('upi-tab-panel-card')?.classList.add('hidden');
 document.getElementById('upi-utr-input-wrapper')?.classList.remove('hidden');
 const btnCard = document.getElementById('tab-btn-card');
 if (btnCard) btnCard.className = 'py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
-const resetAmt = recalculateFareBreakdown().finalPayable;
-const bannerAmt = document.getElementById('pay-banner-amount');
-if (bannerAmt) bannerAmt.textContent = `₹${resetAmt.toLocaleString('en-IN')}`;
-activeUpiTabMode = tab;
-const btnApps = document.getElementById('tab-btn-upi-apps');
-const btnQr = document.getElementById('tab-btn-upi-qr');
-const panelApps = document.getElementById('upi-tab-panel-apps');
-const panelQr = document.getElementById('upi-tab-panel-qr');
 const fare = recalculateFareBreakdown().finalPayable;
+const bannerAmt = document.getElementById('pay-banner-amount');
+if (bannerAmt) bannerAmt.textContent = `₹${fare.toLocaleString('en-IN')}`;
+activeUpiTabMode = 'QR';
+const btnQr = document.getElementById('tab-btn-upi-qr');
+const panelQr = document.getElementById('upi-tab-panel-qr');
 const ctaLabel = document.getElementById('upi-sheet-cta-label');
-if (tab === 'APPS') {
-btnApps.className = 'py-2.5 px-3 rounded-xl border-2 border-[#ff6d01] bg-orange-50/30 text-slate-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition';
-btnQr.className = 'py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition';
-panelApps.classList.remove('hidden');
-panelQr.classList.add('hidden');
-const appNames = { phonepe: 'PHONEPE', paytm: 'PAYTM', gpay: 'GPAY' };
-if (ctaLabel) ctaLabel.textContent = `PAY ₹${fare.toLocaleString('en-IN')} & OPEN ${appNames[selectedUpiAppChoice] || 'PHONEPE'}`;
-} else {
-btnQr.className = 'py-2.5 px-3 rounded-xl border-2 border-[#ff6d01] bg-orange-50/30 text-slate-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition';
-btnApps.className = 'py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition';
-panelQr.classList.remove('hidden');
-panelApps.classList.add('hidden');
+if (btnQr) btnQr.className = 'py-2.5 px-2 rounded-xl border-2 border-[#087EBD] bg-sky-50 text-[#081B33] font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-2xs';
+if (panelQr) panelQr.classList.remove('hidden');
 if (ctaLabel) ctaLabel.textContent = `I HAVE PAID ₹${fare.toLocaleString('en-IN')} & VERIFY`;
-}
 }
 function selectUpiAppOption(appKey) {
 selectedUpiAppChoice = appKey;
