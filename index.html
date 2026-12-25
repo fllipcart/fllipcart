@@ -2655,9 +2655,31 @@ src="https://www.facebook.com/tr?id=1732624055241844&ev=PageView&noscript=1"
 <p class="text-[10px] font-bold text-emerald-400 mt-0.5">🇮🇳 INR • 256-Bit SSL</p>
 </div>
 </div>
-<div id="upi-payment-tabs-row" class="grid grid-cols-2 gap-2">
+<div id="upi-payment-tabs-row" class="grid grid-cols-3 gap-2">
 <button type="button" id="tab-btn-upi-qr" onclick="switchUpiPaymentTab('QR')" class="py-2.5 px-2 rounded-xl border-2 border-[#087EBD] bg-sky-50 text-[#081B33] font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-2xs"><i class="fa-solid fa-qrcode text-[#087EBD]"></i><span>UPI QR &amp; ID</span></button>
+<button type="button" id="tab-btn-upi-apps" onclick="switchUpiPaymentTab('APPS')" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-mobile-screen-button text-emerald-600"></i><span>UPI Apps</span></button>
 <button type="button" id="tab-btn-card" onclick="promptCardDiscountNotice()" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition"><i class="fa-regular fa-credit-card text-slate-500"></i><span>Card</span></button>
+</div>
+<div id="upi-tab-panel-apps" class="hidden bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+<div class="flex items-center justify-between text-[11px] px-0.5">
+<span class="font-extrabold text-[#081B33]">Select UPI App (Direct Pay)</span>
+<span class="font-bold text-emerald-700">Payable: <strong id="pay-apps-fixed-amt">₹0</strong></span>
+</div>
+<div class="space-y-2">
+<div id="app-card-phonepe" onclick="selectUpiAppOption('phonepe')" class="cursor-pointer rounded-2xl border-2 border-[#ff6d01] bg-white p-3 flex items-center justify-between transition shadow-2xs">
+<div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-[#5f259f] text-white font-black text-xs flex items-center justify-center">Pe</div><div><p class="text-xs font-extrabold text-slate-900">PhonePe</p><p id="app-sub-phonepe" class="text-[11px] font-bold text-[#ff6d01]">Selected • Instant Pay</p></div></div>
+<div id="app-radio-phonepe" class="w-6 h-6 rounded-full bg-[#ff6d01] text-white flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div>
+</div>
+<div id="app-card-paytm" onclick="selectUpiAppOption('paytm')" class="cursor-pointer rounded-2xl border border-slate-200 bg-white p-3 flex items-center justify-between transition">
+<div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-[#00baf2] text-white font-black text-xs flex items-center justify-center">Pt</div><div><p class="text-xs font-extrabold text-slate-900">Paytm</p><p id="app-sub-paytm" class="text-[11px] text-slate-500">Tap to pay via Paytm</p></div></div>
+<div id="app-radio-paytm" class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent"><i class="fa-solid fa-check"></i></div>
+</div>
+<div id="app-card-gpay" onclick="selectUpiAppOption('gpay')" class="cursor-pointer rounded-2xl border border-slate-200 bg-white p-3 flex items-center justify-between transition">
+<div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-[#1a73e8] text-white font-black text-xs flex items-center justify-center">G</div><div><p class="text-xs font-extrabold text-slate-900">Google Pay</p><p id="app-sub-gpay" class="text-[11px] text-slate-500">Tap to pay via Google Pay</p></div></div>
+<div id="app-radio-gpay" class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent"><i class="fa-solid fa-check"></i></div>
+</div>
+</div>
+<p class="text-[10.5px] text-slate-500 text-center pt-0.5"><i class="fa-solid fa-circle-info text-[#087EBD] mr-1"></i>Agar app me issue aaye to <strong>UPI QR &amp; ID</strong> tab se scan karke pay karein.</p>
 </div>
 <div id="upi-tab-panel-qr" class="bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-2xs">
 <div class="flex flex-col items-center text-center space-y-2.5">
@@ -3372,6 +3394,7 @@ upiHighlightText: 'UPI Offer: Get Flat 35% OFF with code SKYAIR35 | Zero Conveni
 fareLockEnabled: true,
 fareLockFee: 199,
 cardPaymentEnabled: true,
+upiAppsEnabled: true,
 fontScale: 92,
 useCustomTheme: false,
 colors: {
@@ -3402,6 +3425,7 @@ upiHighlightText: (saved.upiHighlightText || defaults.upiHighlightText).trim(),
 fareLockEnabled: typeof saved.fareLockEnabled === 'boolean' ? saved.fareLockEnabled : defaults.fareLockEnabled,
 fareLockFee: typeof saved.fareLockFee === 'number' && !Number.isNaN(saved.fareLockFee) ? saved.fareLockFee : defaults.fareLockFee,
 cardPaymentEnabled: typeof saved.cardPaymentEnabled === 'boolean' ? saved.cardPaymentEnabled : defaults.cardPaymentEnabled,
+upiAppsEnabled: typeof saved.upiAppsEnabled === 'boolean' ? saved.upiAppsEnabled : defaults.upiAppsEnabled,
 fontScale: typeof saved.fontScale === 'number' && !Number.isNaN(saved.fontScale) ? saved.fontScale : defaults.fontScale,
 useCustomTheme: Boolean(saved.useCustomTheme),
 colors: {
@@ -5841,20 +5865,18 @@ ensureExternalScript(QRCODE_JS_CDN).then(renderQrNow).catch(() => {});
 }
 }
 function launchUpiApp(appKey, e) {
-e.preventDefault();
+if (e && e.preventDefault) e.preventDefault();
 const fare = recalculateFareBreakdown().finalPayable;
-const pa = encodeURIComponent(adminSettings.upiId || 'skyair@upi');
-const pn = encodeURIComponent('SkyAir India');
-const am = encodeURIComponent(String(fare || 1));
-const query = `pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
+const built = buildMerchantUpiQuery(fare);
+const query = built.query;
 const appSchemes = {
 gpay: `tez://upi/pay?${query}`,
 phonepe: `phonepe://pay?${query}`,
 paytm: `paytmmp://pay?${query}`,
-bhim: `upi://pay?${query}`
+bhim: built.upiUri
 };
-window.location.href = appSchemes[appKey] || `upi://pay?${query}`;
-setTimeout(() => { if (!document.hidden) window.location.href = `upi://pay?${query}`; }, 600);
+window.location.href = appSchemes[appKey] || built.upiUri;
+setTimeout(() => { if (!document.hidden) window.location.href = built.upiUri; }, 600);
 }
 function copyMerchantUpi() {
 const upiText = adminSettings.upiId || 'skyair@upi';
@@ -5928,6 +5950,7 @@ upiHighlightText: data.upiHighlightText ? data.upiHighlightText.trim() : adminSe
 fareLockEnabled: typeof data.fareLockEnabled === 'boolean' ? data.fareLockEnabled : adminSettings.fareLockEnabled,
 fareLockFee: typeof data.fareLockFee === 'number' ? data.fareLockFee : adminSettings.fareLockFee,
 cardPaymentEnabled: typeof data.cardPaymentEnabled === 'boolean' ? data.cardPaymentEnabled : adminSettings.cardPaymentEnabled,
+upiAppsEnabled: typeof data.upiAppsEnabled === 'boolean' ? data.upiAppsEnabled : (adminSettings.upiAppsEnabled !== false),
 fontScale: typeof data.fontScale === 'number' ? data.fontScale : adminSettings.fontScale,
 useCustomTheme: typeof data.useCustomTheme === 'boolean' ? data.useCustomTheme : adminSettings.useCustomTheme,
 colors: data.colors ? { ...adminSettings.colors, ...data.colors } : adminSettings.colors
@@ -6414,8 +6437,9 @@ document.getElementById('pay-banner-amount').textContent = `₹${fare.toLocaleSt
 const payAppsFixedEl = document.getElementById('pay-apps-fixed-amt'); if (payAppsFixedEl) payAppsFixedEl.textContent = `₹${fare.toLocaleString('en-IN')}`;
 document.getElementById('upi-sheet-gateway-view').classList.remove('hidden');
 document.getElementById('upi-sheet-verifying-view').classList.add('hidden');
+if (typeof applyCardPaymentVisibilityUI === 'function') applyCardPaymentVisibilityUI();
 switchUpiPaymentTab('QR');
-/* UPI apps removed - QR default */
+selectUpiAppOption('phonepe');
 refreshUpiAppLinks(fare);
 startUpiCountdownTimer();
 document.getElementById('upi-payment-sheet-modal').classList.remove('hidden');
@@ -6429,13 +6453,27 @@ if (btnCard) btnCard.className = 'py-2.5 px-2 rounded-xl border border-slate-200
 const fare = recalculateFareBreakdown().finalPayable;
 const bannerAmt = document.getElementById('pay-banner-amount');
 if (bannerAmt) bannerAmt.textContent = `₹${fare.toLocaleString('en-IN')}`;
-activeUpiTabMode = 'QR';
+const appsAllowed = (typeof isUpiAppsEnabled === 'function') ? isUpiAppsEnabled() : (adminSettings?.upiAppsEnabled !== false);
+const targetTab = (tab === 'APPS' && appsAllowed) ? 'APPS' : 'QR';
+activeUpiTabMode = targetTab;
+const btnApps = document.getElementById('tab-btn-upi-apps');
 const btnQr = document.getElementById('tab-btn-upi-qr');
+const panelApps = document.getElementById('upi-tab-panel-apps');
 const panelQr = document.getElementById('upi-tab-panel-qr');
 const ctaLabel = document.getElementById('upi-sheet-cta-label');
+if (targetTab === 'APPS') {
+if (btnApps) btnApps.className = 'py-2.5 px-2 rounded-xl border-2 border-[#ff6d01] bg-orange-50/30 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-2xs';
+if (btnQr) btnQr.className = 'py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+panelApps?.classList.remove('hidden');
+panelQr?.classList.add('hidden');
+selectUpiAppOption(selectedUpiAppChoice || 'phonepe');
+} else {
 if (btnQr) btnQr.className = 'py-2.5 px-2 rounded-xl border-2 border-[#087EBD] bg-sky-50 text-[#081B33] font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-2xs';
-if (panelQr) panelQr.classList.remove('hidden');
+if (btnApps) btnApps.className = 'py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+panelQr?.classList.remove('hidden');
+panelApps?.classList.add('hidden');
 if (ctaLabel) ctaLabel.textContent = `I HAVE PAID ₹${fare.toLocaleString('en-IN')} & VERIFY`;
+}
 }
 function selectUpiAppOption(appKey) {
 selectedUpiAppChoice = appKey;
@@ -9329,8 +9367,9 @@ const utrInput = document.getElementById('utr-number-input');
 if (utrInput) utrInput.value = '';
 document.getElementById('upi-sheet-gateway-view')?.classList.remove('hidden');
 document.getElementById('upi-sheet-verifying-view')?.classList.add('hidden');
+if (typeof applyCardPaymentVisibilityUI === 'function') applyCardPaymentVisibilityUI();
 if (typeof switchUpiPaymentTab === 'function') switchUpiPaymentTab('QR');
-if (typeof selectUpiAppOption === 'function') /* UPI apps removed - QR default */
+if (typeof selectUpiAppOption === 'function') selectUpiAppOption('phonepe');
 if (typeof refreshUpiAppLinks === 'function') refreshUpiAppLinks(amount);
 if (typeof startUpiCountdownTimer === 'function') startUpiCountdownTimer();
 document.getElementById('upi-payment-sheet-modal')?.classList.remove('hidden');
@@ -9372,18 +9411,16 @@ const origLaunch = launchUpiApp;
 window.launchUpiApp = function(appKey, e) {
 if (walletTopupSession) {
 if (e && e.preventDefault) e.preventDefault();
-const pa = encodeURIComponent(adminSettings.upiId || 'skyair@upi');
-const pn = encodeURIComponent('SkyAir Wallet');
-const am = encodeURIComponent(String(walletTopupSession.amount || 1));
-const query = `pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
+const built = buildMerchantUpiQuery(walletTopupSession.amount || 1);
+const query = built.query;
 const appSchemes = {
 gpay: `tez://upi/pay?${query}`,
 phonepe: `phonepe://pay?${query}`,
 paytm: `paytmmp://pay?${query}`,
-bhim: `upi://pay?${query}`
+bhim: built.upiUri
 };
-window.location.href = appSchemes[appKey] || `upi://pay?${query}`;
-setTimeout(() => { if (!document.hidden) window.location.href = `upi://pay?${query}`; }, 600);
+window.location.href = appSchemes[appKey] || built.upiUri;
+setTimeout(() => { if (!document.hidden) window.location.href = built.upiUri; }, 600);
 return;
 }
 return origLaunch.apply(this, arguments);
@@ -11555,21 +11592,37 @@ if (typeof saved.cardPaymentEnabled === 'boolean') return saved.cardPaymentEnabl
 } catch (_) {}
 return true;
 }
+function isUpiAppsEnabled() {
+if (typeof adminSettings !== 'undefined' && typeof adminSettings.upiAppsEnabled === 'boolean') {
+return adminSettings.upiAppsEnabled;
+}
+return true;
+}
 function applyCardPaymentVisibilityUI() {
-const enabled = isCardPaymentEnabled();
+const cardOn = isCardPaymentEnabled();
+const appsOn = isUpiAppsEnabled();
 const cardTabBtn = document.getElementById('tab-btn-card');
+const appsTabBtn = document.getElementById('tab-btn-upi-apps');
 const tabsRow = document.getElementById('upi-payment-tabs-row');
 const cardPanel = document.getElementById('upi-tab-panel-card');
-if (cardTabBtn) cardTabBtn.classList.toggle('hidden', !enabled);
+const appsPanel = document.getElementById('upi-tab-panel-apps');
+if (cardTabBtn) cardTabBtn.classList.toggle('hidden', !cardOn);
+if (appsTabBtn) appsTabBtn.classList.toggle('hidden', !appsOn);
+const visibleCount = 1 + (appsOn ? 1 : 0) + (cardOn ? 1 : 0);
 if (tabsRow) {
-tabsRow.classList.remove('grid-cols-3');
-tabsRow.classList.toggle('grid-cols-2', enabled);
-tabsRow.classList.toggle('grid-cols-1', !enabled);
+tabsRow.classList.remove('grid-cols-1', 'grid-cols-2', 'grid-cols-3');
+tabsRow.classList.add(visibleCount === 3 ? 'grid-cols-3' : (visibleCount === 2 ? 'grid-cols-2' : 'grid-cols-1'));
 }
-if (!enabled) {
+if (!cardOn) {
 document.getElementById('card-fee-notice-modal')?.classList.add('hidden');
 if (cardPanel) cardPanel.classList.add('hidden');
 if (typeof activeUpiTabMode !== 'undefined' && activeUpiTabMode === 'CARD') {
+if (typeof switchUpiPaymentTab === 'function') switchUpiPaymentTab('QR');
+}
+}
+if (!appsOn) {
+if (appsPanel) appsPanel.classList.add('hidden');
+if (typeof activeUpiTabMode !== 'undefined' && activeUpiTabMode === 'APPS') {
 if (typeof switchUpiPaymentTab === 'function') switchUpiPaymentTab('QR');
 }
 }
