@@ -5810,9 +5810,12 @@ const tn = (tnOverride || adminSettings?.upiTn || '').trim();
 const mode = (adminSettings?.upiMode || '').trim();
 const orgid = (adminSettings?.upiOrgId || '').trim();
 const extra = (adminSettings?.upiExtraParams || '').trim();
+const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+const trVal = 'SKY' + istNow.getUTCFullYear() + String(istNow.getUTCMonth() + 1).padStart(2, '0') + String(istNow.getUTCDate()).padStart(2, '0') + String(istNow.getUTCHours()).padStart(2, '0') + String(istNow.getUTCMinutes()).padStart(2, '0') + String(istNow.getUTCSeconds()).padStart(2, '0');
 const parts = [
 `pa=${encodeURIComponent(pa)}`,
 `pn=${encodeURIComponent(pn)}`,
+`tr=${encodeURIComponent(trVal)}`,
 `am=${encodeURIComponent(String(cleanAmt))}`,
 'cu=INR'
 ];
@@ -5826,7 +5829,7 @@ const i = pair.indexOf('=');
 if (i > 0) {
 const k = pair.slice(0, i).trim();
 const v = pair.slice(i + 1).trim();
-if (k && v && !['pa','pn','am','cu','mc','tn','mode','orgid'].includes(k.toLowerCase())) {
+if (k && v && !['pa','pn','tr','am','cu','mc','tn','mode','orgid'].includes(k.toLowerCase())) {
 parts.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
 }
 }
