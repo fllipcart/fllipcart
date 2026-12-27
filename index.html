@@ -1988,6 +1988,11 @@ src="https://www.facebook.com/tr?id=1732624055241844&ev=PageView&noscript=1"
 </i>
 <span>PAY VIA SKYAIR WALLET (<span id="step5-wallet-balance-tag">Bal: ₹0</span>)</span>
 </button>
+<button type="button" id="step5-phonepe-pg-btn" onclick="payWithPhonePeGatewayTest()" class="mt-2.5 w-full bg-[#5f259f] hover:bg-[#4a1c7c] text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+<i class="fa-solid fa-bolt"></i>
+<span id="step5-phonepe-pg-label">PAY <span id="step5-phonepe-pg-amt">₹0</span> WITH PHONEPE (PG TEST)</span>
+</button>
+<div id="step5-phonepe-pg-error" class="hidden mt-2 rounded-xl px-3.5 py-2 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
 <div id="step5-wallet-feedback" class="hidden mt-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border">
 </div>
 </div>
@@ -5729,6 +5734,8 @@ const finalPayable = Math.max(0, grossTotal - discountAmount);
 document.getElementById('sticky-total-fare').textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
 const s5BtnAmt = document.getElementById('step5-pay-btn-amt');
 if (s5BtnAmt) s5BtnAmt.textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
+const s5PgAmt = document.getElementById('step5-phonepe-pg-amt');
+if (s5PgAmt) s5PgAmt.textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
 document.getElementById('fare-base-label').textContent = `Base Fare (${formatTravellersBadgeText()})`;
 document.getElementById('fare-base-amount').textContent = `₹${totalBase.toLocaleString('en-IN')}`;
 const fFuel = document.getElementById('fare-fuel-amount');
@@ -8816,6 +8823,46 @@ body{font-family:Inter,Arial,sans-serif;background:#f1f5f9;margin:0;padding:18px
 </div>
 </div>
 <div class="no-print"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+<script>
+async function payWithPhonePeGatewayTest() {
+const btn = document.getElementById('step5-phonepe-pg-btn');
+const lbl = document.getElementById('step5-phonepe-pg-label');
+const errEl = document.getElementById('step5-phonepe-pg-error');
+const fare = typeof recalculateFareBreakdown === 'function' ? recalculateFareBreakdown().finalPayable : 0;
+if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+if (btn) btn.disabled = true;
+if (lbl) lbl.textContent = 'PhonePe par le ja rahe hain...';
+try {
+const payload = {
+amount: fare,
+orderId: (typeof activePendingDraftRef !== 'undefined' && activePendingDraftRef) ? activePendingDraftRef : ('SKY' + Date.now()),
+items: [{ productId: selectedFlight?.flightNumber || 'FLIGHT', quantity: 1, priceRupees: fare }]
+};
+const res = await fetch('/api/payment/create', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify(payload)
+});
+const rawText = await res.text();
+let data = {};
+try { data = JSON.parse(rawText); } catch (_) {
+throw new Error(`Backend /api/payment/create nahi mila (HTTP ${res.status}).`);
+}
+if (!res.ok || !data.redirectUrl) {
+throw new Error(data.error || `Payment create nahi ho paya (HTTP ${res.status})`);
+}
+window.location.href = data.redirectUrl;
+} catch (err) {
+if (errEl) {
+errEl.textContent = '✕ ' + (err?.message || 'Payment create nahi ho paya');
+errEl.classList.remove('hidden');
+}
+if (typeof showToast === 'function') showToast(err?.message || 'Payment create nahi ho paya', 'error');
+if (btn) btn.disabled = false;
+if (lbl) lbl.innerHTML = `PAY <span id="step5-phonepe-pg-amt">₹${Number(fare || 0).toLocaleString('en-IN')}</span> WITH PHONEPE (PG TEST)`;
+}
+}
+</script>
 </body>
 </html>`;
 }
