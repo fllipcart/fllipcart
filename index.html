@@ -1988,11 +1988,6 @@ src="https://www.facebook.com/tr?id=1732624055241844&ev=PageView&noscript=1"
 </i>
 <span>PAY VIA SKYAIR WALLET (<span id="step5-wallet-balance-tag">Bal: ₹0</span>)</span>
 </button>
-<button type="button" id="step5-phonepe-pg-btn" onclick="payWithPhonePeGatewayTest()" class="mt-2.5 w-full bg-[#5f259f] hover:bg-[#4a1c7c] text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
-<i class="fa-solid fa-bolt"></i>
-<span id="step5-phonepe-pg-label">PAY <span id="step5-phonepe-pg-amt">₹0</span> WITH PHONEPE (PG TEST)</span>
-</button>
-<div id="step5-phonepe-pg-error" class="hidden mt-2 rounded-xl px-3.5 py-2 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
 <div id="step5-wallet-feedback" class="hidden mt-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border">
 </div>
 </div>
@@ -5730,12 +5725,12 @@ let discountAmount = 0;
 if (appliedCouponCode && promoMap[appliedCouponCode]) {
 discountAmount = Math.round((grossAirfare * promoMap[appliedCouponCode].discountPercent) / 100);
 }
+const extraRecOff = Math.max(0, Math.min(1000, Number(window.recoveryExtraDiscountAmt || 0)));
+discountAmount += extraRecOff;
 const finalPayable = Math.max(0, grossTotal - discountAmount);
 document.getElementById('sticky-total-fare').textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
 const s5BtnAmt = document.getElementById('step5-pay-btn-amt');
 if (s5BtnAmt) s5BtnAmt.textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
-const s5PgAmt = document.getElementById('step5-phonepe-pg-amt');
-if (s5PgAmt) s5PgAmt.textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
 document.getElementById('fare-base-label').textContent = `Base Fare (${formatTravellersBadgeText()})`;
 document.getElementById('fare-base-amount').textContent = `₹${totalBase.toLocaleString('en-IN')}`;
 const fFuel = document.getElementById('fare-fuel-amount');
@@ -5763,7 +5758,7 @@ document.getElementById('fare-seat-amount').textContent = seatCost === 0 ? 'FREE
 const discountRow = document.getElementById('fare-discount-row');
 if (discountAmount > 0) {
 discountRow.classList.remove('hidden');
-document.getElementById('fare-discount-label').textContent = `Discount (${appliedCouponCode})`;
+document.getElementById('fare-discount-label').textContent = extraRecOff > 0 ? `Discount (${appliedCouponCode || 'PROMO'} + ₹${extraRecOff} Special Off)` : `Discount (${appliedCouponCode})`;
 document.getElementById('fare-discount-amount').textContent = `- ₹${discountAmount.toLocaleString('en-IN')}`;
 } else discountRow.classList.add('hidden');
 document.getElementById('fare-total-amount').textContent = `₹${finalPayable.toLocaleString('en-IN')}`;
@@ -7747,6 +7742,7 @@ else { activeAppView = 'RESULTS'; updateGlobalBackButtonVisibility(); }
 window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function resetToSearch(fromPopState = false) {
+window.recoveryExtraDiscountAmt = 0;
 document.getElementById('checkout-view').classList.add('hidden');
 document.getElementById('ticket-view').classList.add('hidden');
 document.getElementById('admin-page-view')?.classList.add('hidden');
@@ -7941,11 +7937,31 @@ setTimeout(dismiss, durationMs);
 function toggleSkymateChat() {
 const win = document.getElementById('skymate-chat-window');
 const btn = document.getElementById('skymate-toggle-btn');
+const wrap = document.getElementById('skymate-ai-widget');
+const inp = document.getElementById('skymate-input');
 if (!win || !btn) return;
-const isHidden = win.classList.contains('hidden');
-win.classList.toggle('hidden', !isHidden);
-btn.classList.toggle('hidden', isHidden);
-if (isHidden) setTimeout(() => document.getElementById('skymate-input')?.focus(), 50);
+const opening = win.classList.contains('hidden');
+if (!opening) {
+try { inp?.blur(); } catch (_) {}
+try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (_) {}
+}
+win.classList.toggle('hidden', !opening);
+btn.classList.toggle('hidden', opening);
+if (opening) {
+setTimeout(() => inp?.focus(), 80);
+} else if (wrap) {
+const snapWidget = () => {
+wrap.style.position = 'fixed';
+wrap.style.top = 'auto';
+wrap.style.bottom = window.innerWidth >= 640 ? '96px' : '82px';
+wrap.style.right = window.innerWidth >= 640 ? '16px' : '12px';
+wrap.style.transform = 'none';
+};
+snapWidget();
+requestAnimationFrame(snapWidget);
+setTimeout(snapWidget, 180);
+setTimeout(snapWidget, 380);
+}
 }
 function appendSkymateBubble(text, sender = 'bot', actions = []) {
 const box = document.getElementById('skymate-messages');
@@ -8744,9 +8760,21 @@ body{font-family:Inter,Arial,sans-serif;background:#f1f5f9;margin:0;padding:18px
 <div class="bp-left">
 <div class="bp-hdr">
 <div class="bp-title">Web Boarding Pass</div>
-<div class="akasa-logo">
-<div class="akasa-word"><span style="color:#ea580c">&#9650;</span> Akasa Air</div>
-<div class="akasa-sub">IT'S YOUR SKY</div>
+<div class="akasa-logo" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+<svg viewBox="0 0 48 48" width="34" height="34" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0">
+<defs>
+<linearGradient id="akasaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#FF6600"/>
+<stop offset="100%" stop-color="#5B21B6"/>
+</linearGradient>
+</defs>
+<path d="M8 40 L24 6 L40 40 L31.5 40 L24 23.5 L16.5 40 Z" fill="url(#akasaGrad)"/>
+<path d="M19 34 L29 28 L31 33 L17 38 Z" fill="#FF6600"/>
+</svg>
+<div style="text-align:left;line-height:1.05">
+<div class="akasa-word" style="font-size:19px;font-weight:900;color:#5b21b6;letter-spacing:-.02em">Akasa Air</div>
+<div class="akasa-sub" style="font-size:8px;font-weight:800;color:#ea580c;letter-spacing:.14em;margin-top:2px">IT'S YOUR SKY</div>
+</div>
 </div>
 </div>
 <div class="bp-body">
@@ -8824,44 +8852,86 @@ body{font-family:Inter,Arial,sans-serif;background:#f1f5f9;margin:0;padding:18px
 </div>
 <div class="no-print"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
 <script>
-async function payWithPhonePeGatewayTest() {
-const btn = document.getElementById('step5-phonepe-pg-btn');
-const lbl = document.getElementById('step5-phonepe-pg-label');
-const errEl = document.getElementById('step5-phonepe-pg-error');
-const fare = typeof recalculateFareBreakdown === 'function' ? recalculateFareBreakdown().finalPayable : 0;
-if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
-if (btn) btn.disabled = true;
-if (lbl) lbl.textContent = 'PhonePe par le ja rahe hain...';
+window.recoveryExtraDiscountAmt = 0;
+async function checkAndApplyMagicResumeLink() {
 try {
-const payload = {
-amount: fare,
-orderId: (typeof activePendingDraftRef !== 'undefined' && activePendingDraftRef) ? activePendingDraftRef : ('SKY' + Date.now()),
-items: [{ productId: selectedFlight?.flightNumber || 'FLIGHT', quantity: 1, priceRupees: fare }]
+const params = new URLSearchParams(window.location.search);
+const resumePnr = String(params.get('resume') || '').trim().toUpperCase();
+if (!resumePnr) return;
+const urlOff = Math.max(0, Math.min(1000, parseInt(params.get('off') || '0', 10) || 0));
+let bk = null;
+if (firebaseDb) {
+try {
+const snap = await firebaseDb.collection('skyair_customer_bookings').doc(resumePnr).get();
+if (snap.exists) bk = snap.data();
+} catch (_) {}
+}
+if (!bk) {
+try {
+const allLocal = JSON.parse(localStorage.getItem('skyair_bookings') || '[]');
+bk = allLocal.find(x => String(x?.pnr || '').toUpperCase() === resumePnr) || null;
+} catch (_) {}
+}
+const cleanUrl = () => {
+try { window.history.replaceState({ skyairView: activeAppView || 'SEARCH', step: currentWizardStep || 1 }, '', window.location.pathname); } catch (_) {}
 };
-const res = await fetch('/api/payment/create', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify(payload)
-});
-const rawText = await res.text();
-let data = {};
-try { data = JSON.parse(rawText); } catch (_) {
-throw new Error(`Backend /api/payment/create nahi mila (HTTP ${res.status}).`);
+if (!bk || !bk.flight) {
+cleanUrl();
+showToast('Resume link expire ho chuka hai ya booking nahi mili.', 'warning', 4500);
+return;
 }
-if (!res.ok || !data.redirectUrl) {
-throw new Error(data.error || `Payment create nahi ho paya (HTTP ${res.status})`);
+const st = String(bk.status || '').toUpperCase();
+if (st === 'CONFIRMED') {
+cleanUrl();
+renderETicket(bk);
+showToast(`PNR ${resumePnr} already confirmed hai!`, 'success', 4000);
+return;
 }
-window.location.href = data.redirectUrl;
+if (st === 'CANCELLED') {
+cleanUrl();
+showToast(`PNR ${resumePnr} cancel ho chuka hai. Nayi flight search karein.`, 'error', 4500);
+return;
+}
+const nowMs = Date.now();
+const expiryMs = Number(bk.recoveryExpiresAtMs || 0) || (Number(bk.createdAtMs || 0) + 24 * 60 * 60 * 1000);
+const todayIso = typeof getFutureDateIso === 'function' ? getFutureDateIso(0) : '';
+if ((expiryMs > 0 && nowMs > expiryMs) || (bk.flight.date && todayIso && bk.flight.date < todayIso)) {
+cleanUrl();
+showToast('Yeh resume link 24 ghante baad expire ho chuka hai. Kripya fresh fare search karein.', 'warning', 5000);
+return;
+}
+const finalOff = Math.max(0, Math.min(1000, Number(bk.recoveryExtraDiscount ?? urlOff) || 0));
+window.recoveryExtraDiscountAmt = finalOff;
+selectedFlight = bk.flight;
+passengerDataList = (bk.passengers || []).map(p => ({
+name: p.name || 'Passenger',
+gender: p.gender || 'Male',
+dob: p.age || '',
+category: p.category || 'Adult'
+}));
+selectedSeats = (bk.passengers || [])
+.filter(p => p.seat && !String(p.seat).includes('INF') && !String(p.seat).includes('Auto'))
+.map(p => ({ code: p.seat, price: typeof getSeatPrice === 'function' ? getSeatPrice(p.seat) : 0 }));
+activePendingDraftRef = bk.pnr;
+appliedCouponCode = (bk.couponUsed && bk.couponUsed !== 'None') ? bk.couponUsed : adminSettings.promoCode;
+if (document.getElementById('coupon-input')) document.getElementById('coupon-input').value = appliedCouponCode || '';
+if (document.getElementById('contact-phone')) document.getElementById('contact-phone').value = bk.phone || '';
+if (document.getElementById('contact-email')) document.getElementById('contact-email').value = bk.email || '';
+document.getElementById('hero-search-section')?.classList.add('hidden');
+document.getElementById('results-view')?.classList.add('hidden');
+document.getElementById('ticket-view')?.classList.add('hidden');
+document.getElementById('homepage-genuine-sections')?.classList.add('hidden');
+document.getElementById('checkout-view')?.classList.remove('hidden');
+goToWizardStep(4);
+cleanUrl();
+showToast(finalOff > 0 ? `🎉 Welcome back! Extra ₹${finalOff} Special Discount apply ho gaya hai!` : `Welcome back! Apni booking (PNR: ${resumePnr}) complete karein.`, 'success', 5500);
 } catch (err) {
-if (errEl) {
-errEl.textContent = '✕ ' + (err?.message || 'Payment create nahi ho paya');
-errEl.classList.remove('hidden');
-}
-if (typeof showToast === 'function') showToast(err?.message || 'Payment create nahi ho paya', 'error');
-if (btn) btn.disabled = false;
-if (lbl) lbl.innerHTML = `PAY <span id="step5-phonepe-pg-amt">₹${Number(fare || 0).toLocaleString('en-IN')}</span> WITH PHONEPE (PG TEST)`;
+console.warn('Resume link error:', err);
 }
 }
+document.addEventListener('DOMContentLoaded', () => {
+setTimeout(checkAndApplyMagicResumeLink, 450);
+});
 </script>
 </body>
 </html>`;
